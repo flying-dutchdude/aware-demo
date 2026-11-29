@@ -636,6 +636,12 @@ html.deck .hero .mapgo.hm{border-radius:10px}
 .tod.t7 i{border-radius:6px 6px 3px 3px}
 .why .kvr:first-child{flex-direction:row;align-items:center;justify-content:space-between}
 .why .kvr:first-child span b{color:var(--ink);font-size:inherit}
+/* v22: context chain, merged advice, more layers */
+.ctxr .m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv .srct{font-style:normal;font-size:11px;color:var(--ink3);margin-left:4px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.06);white-space:nowrap}
+details.more{margin-top:6px}details.more summary{cursor:pointer;color:var(--cyan);font-size:13px;font-weight:600;list-style:none;padding:4px 0}details.more summary::-webkit-details-marker{display:none}
+.lp-note{margin:4px 10px 6px;font-size:11.5px;line-height:1.35;color:var(--ink3);max-width:200px}
+.layerpop{max-height:calc(100% - var(--sat) - 220px);overflow:auto}
 
 </style>
 </head>
@@ -662,7 +668,7 @@ html.deck .hero .mapgo.hm{border-radius:10px}
     </div>
     <div class="tchips" id="tchips"></div>
     <div class="mctl glass" id="mctl"><button id="layerBtn" aria-label="Map layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9l9 5 9-5-9-5zM3 13.5l9 5 9-5"/></svg></button><button id="locBtn" aria-label="Go to my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 4 11l7 2 2 7 7-16z"/></svg></button></div>
-    <div class="layerpop glass reg" id="layerPop"><button data-l="all" class="on">All risks</button><button data-l="crime">Crime</button><button data-l="unrest">Civil unrest</button><div class="lp-sep"></div><button data-cl class="on">Country risk</button></div>
+    <div class="layerpop glass reg" id="layerPop"><button data-l="all" class="on">All risks</button><button data-l="crime">Crime</button><button data-l="unrest">Civil unrest</button><button data-l="terror">Terrorism</button><button data-l="conflict">Military conflict</button><button data-l="hybrid">Espionage &amp; hybrid</button><p class="lp-note" id="lpNote" style="display:none"></p><div class="lp-sep"></div><button data-cl class="on">Country risk</button></div>
     <div class="legend glass press" id="legend" role="button" aria-label="Map legend and credits"><span class="li">i</span><div class="lx"><div class="lr"><span>RiskScore</span><span>0</span><span class="bar"></span><span>10</span></div><div class="attr">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors</div></div></div>
     <div id="chin"></div><div id="bsheet" class="glass reg"><div class="grab"><i></i></div><div id="bbody"></div></div>
    </section>
@@ -1708,6 +1714,20 @@ CITY_DEF2.SPL=[2.4,1.0,0.4,'Airport area: heavy security presence; petty theft i
 CITY_INFO.SPL={name:'Schiphol Airport', cc:'NL', lon:4.7640, lat:52.3080, z:12.6, sum:'Low risk. Amsterdam Airport Schiphol and its business district, including the World Trade Center. Pickpocketing and luggage theft occur in the terminal, at Schiphol Plaza and on trains. Security is heavy and the Royal Netherlands Marechaussee patrols the airport.', keys:['Keep bags in sight in Schiphol Plaza and on the train platforms','Use official taxi ranks only']};
 CITY_META.SPL={};
 
+/* v22: alerts for the terrorism and hybrid layers */
+ALERTS.push(
+ {id:'fr-vigipirate', cc:'FR', title:'Vigipirate at ‘vigilance renforcée’: heightened terror threat', cat:'terror', place:'France (nationwide)', lon:2.3522, lat:48.8566, win:['now','tonight','d1','d2','d3','d5','d10'], score:4.6, trend:'flat', conf:80, status:'Ongoing', when:'Ongoing', upd:'today', tags:[],
+  summary:'France keeps its Vigipirate plan at a heightened level, with armed patrols at stations, landmarks, Christmas markets and large events. Bag checks at shopping centres and venues are routine.',
+  drivers:['Persistent jihadist threat','Large public gatherings in December','Recent foiled plots'],
+  advice:['Expect bag checks and armed patrols at stations, markets and venues','Follow instructions from Opération Sentinelle soldiers and police'],
+  sources:'SGDSN · Manukai pattern model'},
+ {id:'be-drones', cc:'BE', title:'Drone incursions over airports and military sites', cat:'hybrid', place:'Brussels · Liège · Kleine-Brogel', lon:4.4844, lat:50.9010, win:['now','tonight','d1','d2','d3','d5','d10'], score:4.2, trend:'up', conf:68, status:'Ongoing', when:'Mostly after dark', upd:'today', tags:[],
+  summary:'Unidentified drones have repeatedly been seen over Belgian airports and military bases, forcing temporary airport closures. Authorities treat the pattern as possible hybrid activity and have stepped up counter-drone measures.',
+  drivers:['Pattern of sightings across northern Europe','Military and logistics targets','Low cost, high disruption'],
+  advice:['Allow for short-notice flight delays at Brussels and Liège','Report drone sightings near sensitive sites to the police'],
+  sources:'Belgian authorities · Manukai hybrid-threat model'}
+);
+
 const GEO_PARIS=`1|444,238|411,194 421,204 501,233 488,269 476,289 448,263 417,252 383,235 399,202 399,197 411,194
 2|469,204|503,227 501,233 484,227 421,204 411,194 458,181 514,197 503,227
 3|537,236|552,208 564,235 570,279 544,270 525,253 498,241 514,197 552,208
@@ -2016,7 +2036,14 @@ function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){co
 
 /* ---------- state ---------- */
 const S={tab:'now',win:'now',layer:'all',cLayer:true,sel:null,alertFilter:'you',countrySort:'risk',countryQ:''};
-function distScore(city,key,win=S.win,layer=S.layer){const D=DIST(city)[key];
+const LDIM={crime:1,unrest:2,terror:0,conflict:3,hybrid:6};const LCATS={crime:['crime'],unrest:['unrest'],terror:['terror'],conflict:['conflict','maritime'],hybrid:['hybrid','cyber','aviation']};
+const LNAMES={all:'All risks',crime:'Crime',unrest:'Civil unrest',terror:'Terrorism',conflict:'Military conflict',hybrid:'Espionage & hybrid'};
+const LNOTE={terror:'Country threat level, raised in crowded and iconic areas and near terror alerts.',conflict:'Country conflict level, raised near strikes and military activity.',hybrid:'Country surveillance and sabotage risk, raised near sabotage, cyber and GNSS alerts.'};
+const markerVisible=a=>visibleOnMap(a)&&(S.layer==='all'||(LCATS[S.layer]||[]).includes(a.cat));
+const _ccC={};function cOf(city){const cc=(CITY_INFO[city]||{}).cc;return _ccC[cc]||(_ccC[cc]=COUNTRIES.find(x=>x.cc===cc))}
+function layerScore(city,D,win,layer){const C=cOf(city);let v=C?C.s[LDIM[layer]]:0;if(layer==='terror')v+=(D.u-1.4)*0.35;
+ ALERTS.forEach(a=>{if(!LCATS[layer].includes(a.cat)||(a.city&&!a.win.includes(win)))return;const near=a.city?hav(D.ctr[0],D.ctr[1],a.lon,a.lat)<=3:(a.cc===(C&&C.cc));if(near)v=Math.max(v,sA(a)*(a.city?0.9:0.8))});return clamp(v,0,10)}
+function distScore(city,key,win=S.win,layer=S.layer){const D=DIST(city)[key];if(layer==='terror'||layer==='conflict'||layer==='hybrid')return layerScore(city,D,win,layer);
  let c=D.c+(win==='tonight'?D.n:(win==='d2'||win==='d3'||win==='d10')?D.n*.35:0)+(P.solo&&win==='tonight'?0.4:0)+(P.gender==='f'?(win==='tonight'?0.2+D.n*0.3:0.1):0)+(P.gender==='m'&&win==='tonight'?D.n*0.1:0)+(P.exp==='new'?0.2:P.exp==='pro'?-0.2:0);
  let u=D.u;EVENTS.forEach(e=>{if(e.city===city&&e.win===win&&e.d[key]!=null)u=Math.max(u,e.d[key])});
  c=clamp(c,0,10);u=clamp(u,0,10);return layer==='crime'?c:layer==='unrest'?u:Math.max(c,u)}
@@ -2053,7 +2080,7 @@ function firstSymbol(){const st=MAP.getStyle();const l=st.layers.find(x=>x.type=
 function distFC(){const f=[],lab=[];let id=1;CITY_KEYS.forEach(city=>Object.values(DIST(city)).forEach(d=>{const v=distScore(city,d.key);const ring=d.ring.slice();const a=ring[0],b=ring[ring.length-1];if(a[0]!==b[0]||a[1]!==b[1])ring.push(a);
  const p={fid:id,city,key:String(d.key),v,col:col(v),name:distLabel(d),sv:f1(v),def:d.def?1:0};f.push({type:'Feature',id,properties:p,geometry:{type:'Polygon',coordinates:[ring]}});lab.push({type:'Feature',properties:p,geometry:{type:'Point',coordinates:d.ctr}});id++}));
  return[{type:'FeatureCollection',features:f},{type:'FeatureCollection',features:lab}]}
-function countryFC(){if(!COUNTRY_GEO)return{type:'FeatureCollection',features:[]};return{type:'FeatureCollection',features:COUNTRY_GEO.map(g=>{const c=COUNTRIES.find(x=>x.cc===g.cc);const v=sC(c);return{type:'Feature',properties:{cc:c.cc,v,col:col(v)},geometry:g.geometry}})}}
+function countryFC(){if(!COUNTRY_GEO)return{type:'FeatureCollection',features:[]};return{type:'FeatureCollection',features:COUNTRY_GEO.map(g=>{const c=COUNTRIES.find(x=>x.cc===g.cc);const v=S.layer==='all'?sC(c):c.s[LDIM[S.layer]];return{type:'Feature',properties:{cc:c.cc,v,col:col(v)},geometry:g.geometry}})}}
 function addOverlays(){const before=firstSymbol();const font=labelFont();const[dF,dL]=distFC();
  MAP.addSource('countries',{type:'geojson',data:countryFC()});
  MAP.addLayer({id:'c-fill',type:'fill',source:'countries',paint:{'fill-color':['get','col'],'fill-opacity':['interpolate',['linear'],['zoom'],1,0.42,4.5,0.34,6.5,0]}},before);
@@ -2077,10 +2104,10 @@ function refreshOverlays(){if(!MAPREADY)return;const[dF,dL]=distFC();MAP.getSour
 
 function markerEl(cls,html,onClick){const el=document.createElement('div');el.className=cls;el.innerHTML=html;if(onClick)el.addEventListener('click',e=>{e.stopPropagation();onClick()});return el}
 function buildMarkers(){MARKERS.splice(0).forEach(m=>m.remove());if(!MAP)return;
- ALERTS.filter(visibleOnMap).forEach(a=>{const s=sA(a);const cls='mk'+(a.city?' city':'')+(!a.city&&CITY_KEYS.some(k=>CITY_INFO[k].cc===a.cc)?' ctry':'');
+ ALERTS.filter(markerVisible).forEach(a=>{const s=sA(a);const cls='mk'+(a.city?' city':'')+(!a.city&&CITY_KEYS.some(k=>CITY_INFO[k].cc===a.cc)?' ctry':'');
   const el=markerEl(cls,`${a.status==='Forecast'?'<i class="f"></i>':''}<div class="r" style="border-color:${col(s)}">${ico(CATS[a.cat].icon)}</div><span class="s" style="background:${col(s)}">${f1(s)}</span>`,()=>openAlert(a.id));
   el.setAttribute('aria-label',a.title);MARKERS.push(new maplibregl.Marker({element:el}).setLngLat([a.lon,a.lat]).addTo(MAP))});
- CITIES.forEach(c=>{const list=ALERTS.filter(a=>a.city===c.k&&visibleOnMap(a));const mx=cityScore(c.k).max;
+ CITIES.forEach(c=>{const list=ALERTS.filter(a=>a.city===c.k&&markerVisible(a));const mx=cityScore(c.k).max;
   const el=markerEl('mkc glass',`<span class="s" style="background:${col(mx)}">${f1(mx)}</span><div><b>${c.name}</b><br><span>${list.length} alert${list.length===1?'':'s'} · ${esc(winLabel(S.win))}</span></div>`,()=>{if(MAP.getZoom()>=8.5)openCity(c.k);else MAP.flyTo({center:[c.lon,c.lat],zoom:CITY_INFO[c.k].z,duration:1600})});
   MARKERS.push(new maplibregl.Marker({element:el}).setLngLat([c.lon,c.lat]).addTo(MAP))});
  placeMarkers();PLACES.forEach(p=>{const el=markerEl('mkp',`<i></i><span>${esc(p.label)}</span>`);MARKERS.push(new maplibregl.Marker({element:el,anchor:'left',offset:[-6,0]}).setLngLat([p.lon,p.lat]).addTo(MAP))});
@@ -2110,7 +2137,7 @@ function applyPadding(){if(!MAP||FLYING)return;const top=($('#v-now .mtop').offs
 function setSeg(seg,val,attr){const bs=$$('button',seg);bs.forEach(b=>b.classList.toggle('on',b.dataset[attr]===val));const on=bs.find(b=>b.dataset[attr]===val);const lens=$('.lens',seg);if(on&&lens){lens.style.left=on.offsetLeft+'px';lens.style.width=on.offsetWidth+'px'}}
 $('#layerBtn').addEventListener('click',()=>$('#layerPop').classList.toggle('on'));
 $('#layerPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.l){S.layer=b.dataset.l;$$('#layerPop [data-l]').forEach(x=>x.classList.toggle('on',x===b))}
+ if(b.dataset.l){S.layer=b.dataset.l;$$('#layerPop [data-l]').forEach(x=>x.classList.toggle('on',x===b));const n=$('#lpNote');if(n){n.textContent=LNOTE[S.layer]||'';n.style.display=LNOTE[S.layer]?'':'none'}}
  if(b.dataset.cl!=null){S.cLayer=!S.cLayer;b.classList.toggle('on',S.cLayer);if(MAPREADY){['c-fill','c-line'].forEach(l=>MAP.setLayoutProperty(l,'visibility',S.cLayer?'visible':'none'))}}
  $('#layerPop').classList.remove('on');refreshOverlays();renderNow()});
 
@@ -2241,17 +2268,35 @@ function openAlert(id){const a=alertById(id);if(!a)return;if(aState(a)!=='seen')
  <p class="src">Sources: ${esc(a.sources)}.<br>Demo data: the RiskScore, confidence and forecast window are illustrative.</p>`;
  openSheet(a.status==='Forecast'?'Forecast alert':'Alert',html)}
 
+const DIMN=['Terrorism','Crime','Civil unrest','Armed conflict','Health','Natural hazards','Surveillance','LGBTQ+ safety'];
+function cTop(C){const idx=[0,1,2,3,4,5,6].concat(P.lgbtq?[7]:[]);const t=idx.map(i=>[i,C.s[i]]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]).slice(0,2);return t.length?t.map(([i,v])=>`${DIMN[i]} ${f1(v)}`).join(' · '):'No elevated national risks'}
+function shortT(t,n=46){t=String(t||'').split(/[.;:]/)[0].trim();return t.length>n?t.slice(0,n-1)+'…':t}
+const ctxRow=(attr,label,v,sub)=>`<button class="arow ctxr" ${attr}>${badge(v)}<div class="m"><b>${esc(label)}</b><span>${esc(sub)}</span></div>${chevSvg}</button>`;
+function ctxHtml(o){let h='';
+ if(o.dist){const[ci,k]=o.dist;const D=DIST(ci)[k];if(D)h+=ctxRow(`data-dist="${ci}:${k}"`,distLabel(D),distScore(ci,k),shortT(D.note))}
+ if(o.city&&CITY_INFO[o.city]){const ci=o.city;const top=ALERTS.filter(a=>a.city===ci&&a.win.includes(S.win)).sort((a,b)=>sA(b)-sA(a))[0];const hi=Object.values(DIST(ci)).map(d=>[d,distScore(ci,d.key)]).sort((a,b)=>b[1]-a[1])[0];
+  h+=ctxRow(`data-city="${ci}"`,cityName(ci),cityOverall(ci),top?shortT(top.title):hi?'Highest: '+distLabel(hi[0])+' '+f1(hi[1]):'City report')}
+ if(o.cc){const C=COUNTRIES.find(x=>x.cc===o.cc);if(C)h+=ctxRow(`data-country="${C.cc}"`,C.name,sC(C),cTop(C))}
+ return h?`<div class="sec">Context</div><div class="list">${h}</div>`:''}
+const DIM_ADV={0:'Expect bag checks and armed patrols; stay alert in crowds and at landmarks',1:'Keep valuables out of sight and use registered taxis or ride-hail',2:'Avoid demonstrations and check transport before you travel',3:'Follow official travel advice and know your shelter and exit options',4:'Check vaccinations and carry essential medication',5:'Know the local warning system for storms, floods or earthquakes',6:'Use a clean phone and a VPN; assume communications may be monitored',7:'Be discreet: same-sex relations face legal or social risk'};
+function countryAdv(cc){const C=COUNTRIES.find(x=>x.cc===cc);if(!C)return[];return[0,3,2,1,6,4,5].concat(P.lgbtq?[7]:[]).filter(i=>C.s[i]>=(i===1?5.5:5)).map(i=>[DIM_ADV[i],C.name])}
+const alertAdv=as=>as.slice().sort((a,b)=>sA(b)-sA(a)).filter(a=>a.advice&&a.advice.length).map(a=>[a.advice[0],'Alert']);
+function adviceHtml(list){const seen=new Set();const L=list.filter(([t])=>{const k=String(t).toLowerCase().replace(/[^a-z]/g,'').slice(0,26);if(!k||seen.has(k))return false;seen.add(k);return true});if(!L.length)return'';
+ const li=([t,src])=>`<li>${esc(t)} <em class="srct">${esc(src)}</em></li>`;
+ return`<div class="sec">What to do</div><div class="card"><ul class="ul adv">${L.slice(0,4).map(li).join('')}</ul>${L.length>4?`<details class="more"><summary>${L.length-4} more</summary><ul class="ul adv">${L.slice(4).map(li).join('')}</ul></details>`:''}</div>`}
+const cityAdv=k=>((CITY_INFO[k]||{}).keys||[]).map(t=>[t,cityName(k)]);
 function openDistrict(city,key){const d=DIST(city)[key];const v=distScore(city,key);const c=distScore(city,key,S.win,'crime'),u=distScore(city,key,S.win,'unrest');
  const base=distScore(city,key,'now','crime');const tod=[['Morning',base-0.6],['Afternoon',base],['Evening',base+d.n*0.6],['Night',base+d.n+(P.solo?0.4:0)]].map(([l,x])=>[l,clamp(x,0,10)]);
  const evs=EVENTS.filter(e=>e.city===city&&e.d[key]!=null).map(e=>alertById(e.alert));
  const adv=v>=6?['Keep valuables out of sight and your phone in hand only when needed','Prefer taxis or ride-hail after dark','Avoid crowds and gatherings during forecast events']:v>=4?['Normal precautions plus extra care with phones and bags','Check the forecast before evenings out']:['Normal precautions'];
- const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(d.full)}${hmap(d.ctr[0],d.ctr[1],13.4)}</h2><div class="sub">${esc(cityName(city))} · ${esc(winLabel(S.win))}${S.layer!=='all'?' · '+(S.layer==='crime'?'crime layer':'unrest layer'):''}</div></div></div>
+ const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(d.full)}${hmap(d.ctr[0],d.ctr[1],13.4)}</h2><div class="sub">${esc(cityName(city))} · ${esc(winLabel(S.win))}${S.layer!=='all'?' · '+LNAMES[S.layer].toLowerCase()+' layer':''}</div></div></div>
  <div class="kv"><div><small>Crime</small><b style="color:${col(c)}">${f1(c)}</b></div><div><small>Civil unrest</small><b style="color:${col(u)}">${f1(u)}</b></div><div><small>Night uplift</small><b>+${f1(d.n)}</b></div></div>
  <p class="p">${esc(d.note)}</p>
+ ${ctxHtml({city,cc:(CITY_INFO[city]||{}).cc})}
+ ${adviceHtml([...alertAdv([...evs,...ALERTS.filter(a=>!a.noMap&&a.city===city&&a.win.includes(S.win)&&hav(d.ctr[0],d.ctr[1],a.lon,a.lat)<=2)]),...(v>=4?[[adv[0],distLabel(d)]]:[]),...cityAdv(city),...countryAdv((CITY_INFO[city]||{}).cc)])}
  <div class="sec">Crime through the day</div><div class="card"><div class="tod">${tod.map(([l,x])=>`<div><em>${f1(x)}</em><i style="height:${(x/10*70+6).toFixed(0)}px;background:${col(x)}"></i>${l}</div>`).join('')}</div></div>
  ${evs.length?`<div class="sec">Forecast events here</div><div class="list">${evs.map(aRow).join('')}</div>`:''}
- <div class="sec">Advice</div><div class="card"><ul class="ul adv">${adv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
- <div style="margin-top:16px"><button class="btn sec press" data-city="${city}">${ico('pin')}${esc(cityName(city))} city report</button><button class="btn sec press" data-fb="District: ${esc(d.full)}">${ico('msg')}Feedback on this view</button></div>
+ <div style="margin-top:16px"><button class="btn sec press" data-fb="District: ${esc(d.full)}">${ico('msg')}Feedback on this view</button></div>
  <p class="src">Based on official crime statistics, city safety reporting and the Manukai crime and unrest models. District scores are illustrative. Boundaries: ${esc(BOUNDS[city])}.</p>`;
  openSheet(city==='PAR'?(isArr(d)?'Arrondissement':'Commune'):city==='LON'?'Borough':city==='NYC'?(/^(Bronx|Brooklyn|Queens|Staten Island)$/.test(d.name)?'Borough':'Neighbourhood'):city==='BRU'?'Municipality':CITY_UNIT[city]||(CITY_REMOTE[city]?'Neighbourhood':'District'),html)}
 const BOUNDS={PAR:'Ville de Paris open data; surrounding communes from geo.api.gouv.fr (IGN)',AMS:'Gemeente Amsterdam open data',LON:'OpenStreetMap contributors',BRU:'OpenStreetMap contributors',NYC:'OpenStreetMap contributors',FRA:'OpenStreetMap contributors'};
@@ -2264,11 +2309,12 @@ function openCity(k){const I=CITY_INFO[k];if(!I)return;const v=cityOverall(k);co
  const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(I.name)}${hmap(I.lon,I.lat,I.z||11.5)}</h2><div class="sub">City report · ${esc(winLabel(S.win))}${C?' · '+esc(C.name):''}</div></div></div>
  <div class="kv"><div><small>Highest area</small><b style="color:${col(sc.max)}">${f1(sc.max)}</b></div><div><small>City average</small><b style="color:${col(sc.avg)}">${f1(sc.avg)}</b></div><div><small>Alerts</small><b>${al.length}</b></div></div>
  <div class="sec" style="margin-top:6px">Assessment</div><p class="p">${esc(I.sum)}</p>
- <div class="sec">Key advice</div><div class="card"><ul class="ul adv">${I.keys.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ ${ctxHtml({cc:I.cc})}
+ ${adviceHtml([...alertAdv(al.filter(a=>a.win.includes(S.win))),...cityAdv(k),...countryAdv(I.cc)])}
  ${al.length?`<div class="sec">Current alerts</div><div class="list">${al.map(aRow).join('')}</div>`:''}
  <div class="sec">Highest-risk areas</div><div class="list">${ds.slice(0,5).map(dRow).join('')}</div>
  <div class="sec">Lowest-risk areas</div><div class="list">${ds.slice(-3).reverse().map(dRow).join('')}</div>
- <div style="margin-top:16px"><button class="btn pri press" data-cfly="${k}">${ico('map')}Show on map</button>${C?`<button class="btn sec press" data-country="${C.cc}">${esc(C.name)} country profile</button>`:''}<button class="btn sec press" data-fb="City: ${esc(I.name)}">${ico('msg')}Feedback on this report</button></div>
+ <div style="margin-top:16px"><button class="btn pri press" data-cfly="${k}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="City: ${esc(I.name)}">${ico('msg')}Feedback on this report</button></div>
  <p class="src">City RiskScore weighs the average and the highest-risk areas for the selected time window. Based on police and city reporting and the Manukai crime and unrest models. Scores are illustrative demo values.</p>`;
  openSheet('City report',html)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cfly]');if(!b)return;const I=CITY_INFO[b.dataset.cfly];closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(I.lon,I.lat,I.z),380)});
@@ -2674,10 +2720,12 @@ function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=
   <div class="kv" style="margin:8px 0 6px"><div><small>Crime</small><b style="color:${col(cr)}">${f1(cr)}</b></div><div><small>Civil unrest</small><b style="color:${col(un)}">${f1(un)}</b></div><div><small>Alerts within 2 km</small><b>${now.na.length}</b></div></div>
   <p class="p" style="margin:6px 0">${esc(D.note)}</p>`:i.country?`<div class="kvr"><span>No district report here. Country level: <b>${esc(i.title)}</b></span><b style="color:${col(i.v)}">${f1(i.v)}</b></div>`:`<div class="kvr"><span>No district or country data for this spot.</span></div>`}
   <p class="src" style="margin:8px 0 0">${s.v==null?'':drv==='alert'?`Driven by a nearby alert: the score is the highest of the area risk and 90% of the strongest alert within 2 km.`:`Driven by the area itself: no nearby alert scores higher than the local crime and unrest level.`}${pf.length?` Personalised for ${esc(pf.join(', '))}.`:''}</p></div>
+ ${ctxHtml({dist:i.key!=null?[i.city,i.key]:null,city:i.city,cc:i.cc})}
+ ${adviceHtml([...alertAdv(now.na),...(D&&now.area>=4?[[now.area>=6?'Keep valuables out of sight and prefer taxis after dark':'Extra care with phones and bags, especially in the evening',distLabel(D)]]:[]),...(i.city?cityAdv(i.city):[]),...countryAdv(i.cc)])}
  <div class="sec">Next 10 days</div><div class="card"><div class="tod t7">${fc.map(([l,x])=>`<div><em>${x!=null?f1(x):'–'}</em><i style="height:${((x||0)/10*70+6).toFixed(0)}px;background:${x!=null?col(x):'var(--line)'}"></i>${l}</div>`).join('')}</div>
   ${peak[1]>(now.v||0)+0.2?`<p class="src" style="margin:8px 0 0">Peaks at ${f1(peak[1])} (${esc(peak[0])}): ${(()=>{const pk=placeAt(p,WINDOWS.find(w=>w.tick===peak[0]).k);const fa=pk.na.slice().sort((a,b)=>sA(b)-sA(a))[0];return fa&&fa.score*0.9>=pk.area-0.05?esc(fa.title):peak[0]==='Tonight'?'higher night-time crime':'forecast unrest or events in the area'})()}.</p>`:''}</div>
  ${now.na.length?`<div class="sec">Alerts within 2 km</div><div class="list">${now.na.map(aRow).join('')}</div>`:''}
- <div style="margin-top:16px">${i.city?`<button class="btn sec press" data-city="${i.city}">${esc(cityName(i.city))} city report</button>`:''}<button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
+ <div style="margin-top:16px"><button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-place]');if(a){openPlace(a.dataset.place);return}
  if(e.target.closest('[data-addplace]')){openSavePlace(YOU.lon,YOU.lat);return}
  const f=e.target.closest('[data-plfly]');if(f){const p=P.places.find(x=>x.id===f.dataset.plfly);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(p.lon,p.lat,14.5),380);return}
