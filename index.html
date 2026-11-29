@@ -585,6 +585,22 @@ html.deck #dock::after{display:none}
 #dock{height:calc(var(--sab) + 82px)}
 #stage.maptab:not(.framed) #topband{background:transparent;height:max(1px,calc(env(safe-area-inset-top) + 14px));background:linear-gradient(rgba(6,26,34,.55),rgba(6,26,34,0))}
 #stage.maptab:not(.framed) #topband::after{display:none}
+/* v14: SOS hold-to-activate on the Safety page */
+#tabbar .sosl{font-style:normal;color:#ff6b8a;font-weight:800}
+#tabbar button.sos-on::after{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px rgba(6,26,34,.9);animation:cipulse 1.2s ease-in-out infinite}
+.emc .btn{margin:10px 0 2px}
+.sos-hold{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:120px;margin:14px 0 8px;border:0;border-radius:28px;color:#fff;background:linear-gradient(180deg,#ff5b7f,#d81f4b);box-shadow:0 8px 26px rgba(216,31,75,.38);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.sos-hold b{position:relative;font:900 34px/1 var(--disp);letter-spacing:.14em}
+.sos-hold span{position:relative;font-size:13.5px;font-weight:600;opacity:.92}
+.sos-hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.32);transition:none}
+.sos-hold.holding .fill{width:100%;transition:width 2s linear}
+.sos-hold.holding{transform:scale(.985)}
+html.deck .sos-hold{border-radius:14px;background:var(--pink);box-shadow:none}
+.sos-live{border:1.5px solid #ff5b7f !important;margin:14px 0 8px}
+.sos-live-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sos-live-h i{width:10px;height:10px;border-radius:50%;background:#ff3b5c;animation:cipulse 1.2s ease-in-out infinite}
+.sos-live span{color:var(--ink2);font-size:13.5px;line-height:1.35;display:block}
+.sos-live .btn{margin:12px 0 0}
 
 </style>
 </head>
@@ -651,7 +667,7 @@ html.deck #dock::after{display:none}
    <button data-t="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16zM10 20.5a2 2 0 0 0 4 0"/></svg><span>Alerts</span><em class="nb" id="abadge" style="font-style:normal">0</em></button>
    
    <button data-t="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8v1.7M3.5 13h17"/></svg><span>Trips</span><em class="nb blue" id="tbadge" style="font-style:normal">0</em></button>
-   <button data-t="safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z"/></svg><span>Safety</span></button>
+   <button data-t="safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z"/></svg><span><em class="sosl">SOS</em> · Safety</span></button>
   </nav>
   <button id="searchBtn" class="glass circle press" aria-label="Explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <div id="toast" class="glass reg" role="status"></div>
@@ -2480,25 +2496,42 @@ async function shareLoc(){const hi=hereInfo();const url=`https://maps.apple.com/
  try{if(navigator.share){await navigator.share({title:'My location',text,url});return}}catch(e){return}
  try{await navigator.clipboard.writeText(text+' '+url);notify({title:'Location copied',body:'Paste it into any message.',tag:'Aware'})}catch(e){}}
 let SAFE_KEY='';
-function renderSafety(){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.find(c=>c.cc===cc);const hi=hereInfo();const hl=HOTLINE[P.nat];const key=YOU.lon.toFixed(3)+','+YOU.lat.toFixed(3);
- if(SAFE_KEY===key&&$('#safetyPage').innerHTML)return;SAFE_KEY=key;
- $('#safetyPage').innerHTML=`<h1 class="big">Safety</h1><p class="lede">Help, check-ins and contacts for where you are: ${esc(hi.title)}.</p>
- <button class="btn sos-btn sos-big press" data-sos><b>SOS</b><span>Emergency call, alert your team, share position</span></button>
+let SOS_ON=store.get('sosOn',null);
+function renderSafety(force){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.find(c=>c.cc===cc);const hi=hereInfo();const hl=HOTLINE[P.nat];const key=YOU.lon.toFixed(3)+','+YOU.lat.toFixed(3)+'|'+!!SOS_ON;
+ if(!force&&SAFE_KEY===key&&$('#safetyPage').innerHTML)return;SAFE_KEY=key;
+ const num=C?((C.emer.match(/\d{2,4}/)||[null])[0]):'112';
+ $('#safetyPage').innerHTML=`<h1 class="big">Safety</h1><p class="lede">${esc(hi.title)} · ${YOU.lat.toFixed(4)}, ${YOU.lon.toFixed(4)}</p>
+ <div class="sec">Emergency numbers${C?' · '+esc(C.name):''}</div><div class="card emc">
+  <div class="kvr"><span>${C?esc(C.emer):'Local emergency services. 112 works on most mobile networks.'}</span></div>
+  <button class="btn sec press" id="callEm">${ico('bell')}Call ${esc(num||'112')}</button>
+  <div class="kvr" style="margin-top:6px">${hl?`<span>${esc(hl[0])}</span><b>${esc(hl[1])}</b>`:`<span>Your foreign ministry or nearest embassy</span>`}</div></div>
+ <button class="btn pri press" id="alertTeam">${ico('shield')}Alert my security team</button>
+ ${SOS_ON?`<div class="card sos-live"><div class="sos-live-h"><i></i><b>SOS active since ${hm(new Date(SOS_ON))}</b></div><span>Your security team has your live position and will call you within 2 minutes. Your location is shared until you cancel.</span>
+  <button class="btn sec press" id="sosCancel">Cancel SOS</button></div>`
+ :`<button class="sos-hold" id="sosHold" aria-label="SOS: press and hold for 2 seconds"><i class="fill"></i><b>SOS</b><span>Press and hold for 2 seconds</span></button>`}
+ <p class="src" style="text-align:center;margin-top:-2px">SOS alerts your security team, shares your live position and starts a call to ${esc(num||'112')}.</p>
  <div class="sec">Check-in</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button>
- <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button>
- <div class="sec">Emergency numbers${C?' · '+esc(C.name):''}</div><div class="card"><div class="kvr"><span>${C?esc(C.emer):'Call local emergency services. 112 works on most mobile networks.'}</span></div></div>
- <div class="sec">Your government’s crisis line</div><div class="card">${hl?`<div class="kvr"><span>${esc(hl[0])}</span><b>${esc(hl[1])}</b></div>`:`<div class="kvr"><span>Contact your country’s foreign ministry or nearest embassy.</span></div>`}</div>
- <div class="sec">Your security team</div><div class="card"><div class="kvr"><span>Operations centre · 24/7 · sees your check-ins and SOS</span></div><button class="btn sec press" id="msgTeam" style="margin:10px 0 0">${ico('msg')}Message security team</button></div>
+ <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button><button class="btn sec press" id="msgTeam">${ico('msg')}Message security team</button>
  <div class="sec">Nearest hospitals</div><div class="list" id="safeHosp"><p class="lede" style="padding:14px;margin:0">Looking up hospitals near you…</p></div>
- <p class="src">Demo: calls, check-ins, team messages and sharing with the team are simulated. Emergency numbers, crisis lines and hospitals are real.</p>`;
- loadHospitals($('#safeHosp'))}
+ <p class="src">Demo: SOS, calls, check-ins, team messages and sharing with the team are simulated, so no real emergency service is contacted. Emergency numbers, crisis lines and hospitals are real.</p>`;
+ loadHospitals($('#safeHosp'));bindHold();sosTab()}
+function sosTab(){const b=$('#tabbar [data-t="safety"]');if(b)b.classList.toggle('sos-on',!!SOS_ON)}
+function bindHold(){const b=$('#sosHold');if(!b)return;let t=null,done=false;const lab=$('span',b);
+ const start=e=>{e.preventDefault();if(t)return;done=false;b.classList.add('holding');lab.textContent='Keep holding…';t=setTimeout(()=>{done=true;t=null;activateSOS()},2000)};
+ const stop=()=>{if(done)return;clearTimeout(t);t=null;b.classList.remove('holding');lab.textContent='Press and hold for 2 seconds'};
+ b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('contextmenu',e=>e.preventDefault())}
+function activateSOS(){SOS_ON=Date.now();store.set('sosOn',SOS_ON);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ notify({title:'SOS sent',body:`Your security team has your position (${hereInfo().title}) and will call you within 2 minutes. Demo: no emergency call is placed.`,tag:'Aware · SOS'});renderSafety(true)}
+document.addEventListener('click',e=>{if(e.target.closest('#sosCancel')){SOS_ON=null;store.set('sosOn',null);notify({title:'SOS cancelled',body:'Your security team has been told you are safe.',tag:'Aware · SOS'});renderSafety(true);return}
+ if(e.target.closest('#alertTeam'))notify({title:'Security team alerted',body:`Your team received a priority alert with your position: ${hereInfo().title}. They will contact you shortly.`,tag:'Aware'});
+ if(e.target.closest('#callEm')){const n=e.target.closest('#callEm').textContent.replace(/^\D*/,'');notify({title:`Demo: would call ${n}`,body:'Calling is disabled in this demo so prospects cannot reach real emergency services by accident.',tag:'Aware · SOS'})}});
 document.addEventListener('click',e=>{if(e.target.closest('#shareLoc'))shareLoc();if(e.target.closest('#msgTeam'))notify({title:'Message sent',body:'Your security team will reply here. Typical response within 5 minutes.',tag:'Aware'})});
 async function loadHospitals(el){const x=YOU.lon,y=YOU.lat;let res=[];
  for(const s of[0.06,0.2,0.6]){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=hospital&limit=15&bounded=1&accept-language=en&viewbox=${x-s},${y+s*0.75},${x+s},${y-s*0.75}`);const j=await r.json();
   res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
  const seen=new Set();res=res.sort((a,b)=>a.d-b.d).filter(h=>!seen.has(h.n)&&seen.add(h.n)).slice(0,3);
  el.innerHTML=res.length?res.map(h=>`<a class="arow" href="https://maps.apple.com/?daddr=${h.lat},${h.lon}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>${h.d<1?Math.round(h.d*1000)+' m':h.d.toFixed(1)+' km'} · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospital found nearby in OpenStreetMap. Call the emergency number.</p>'}
-document.addEventListener('click',e=>{if(e.target.closest('[data-sos]'))openSOS()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-sos]')){closeAll();go('safety')}});
 
 /* ---------- v5: check-in timer ---------- */
 if(!P.ci)P.ci=null;
@@ -2571,7 +2604,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 renderChips();
 const ro=new ResizeObserver(()=>{layoutSheet();setSeg($('#tabbar'),S.tab,'t')});ro.observe($('#phone'));
 addEventListener('resize',frame);
-frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();
+frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();sosTab();
 if(!P.done)showOnb(0);
 }
 
