@@ -2080,7 +2080,7 @@ function demoHtml(){return`<img src="${LOGO_FULL}" alt="Manukai" style="width:22
  <h2 style="font:700 24px/1.15 var(--disp);margin:0 0 6px">Aware · interactive demo</h2><p class="p" style="color:var(--ink2)">Personal predictive threat intelligence for people on location. Zoom from the world into any of the 19 cities with district reports, scrub the time windows, change your profile, and open alerts, districts and countries.</p>
  <button class="btn pri press" id="simBtn">${ico('bell')}Simulate a live forecast alert</button>
  <button class="btn sec press" data-fb="General">${ico('msg')}Give feedback</button>
- <div class="sec">Look</div><div class="seg look-seg"><button data-look="glass" class="${LOOK==='glass'?'on':''}">Liquid Glass</button><button data-look="deck" class="${LOOK==='deck'?'on':''}">Manukai deck</button></div>
+ <div class="sec">Look</div><div class="seg look-seg"><button data-look="deck" class="${LOOK==='deck'?'on':''}">Manukai</button><button data-look="glass" class="${LOOK==='glass'?'on':''}">Liquid Glass</button></div>
  <button class="btn sec press" id="restartBtn">Restart onboarding</button>${HIDDEN_TRIPS.length?`<button class="btn sec press" id="restoreTrips">Restore demo trips</button>`:''}
  <div class="sec">Feedback collected on this device<a id="copyFb">${fbLog.length?'Copy all':''}</a></div>
  <div class="card">${fbLog.length?fbLog.slice(-6).reverse().map(f=>`<div class="log"><b>${'★'.repeat(f.stars||0)}</b> ${esc(f.ctx)}${f.tags.length?' · '+esc(f.tags.join(', ')):''}<br>${esc(f.text||'')}${f.who?' · '+esc(f.who):''}</div>`).join(''):'<div class="log" style="border:0">No feedback yet.</div>'}</div>
@@ -2374,7 +2374,7 @@ function maybeBriefNotify(){if(!P.done||!P.brief)return;const d=new Date().toDat
  setTimeout(()=>notify({title:'Your daily briefing is ready',body:`${hereInfo().title} · ${allTrips().length} trip${allTrips().length===1?'':'s'} ahead. Tap to read.`,tag:'Aware · Briefing',act:openBriefing}),2500)}
 
 /* ---------- v8: alternative look (Manukai deck style) ---------- */
-let LOOK=(()=>{const q=new URLSearchParams(location.search).get('look');if(q==='deck'||q==='glass'){store.set('look',q);return q}return store.get('look','glass')})();
+let LOOK=(()=>{const q=new URLSearchParams(location.search).get('look');if(q==='deck'||q==='glass'){store.set('look',q);return q}return store.get('look','deck')})();
 function applyLook(){document.documentElement.classList.toggle('deck',LOOK==='deck');document.documentElement.style.setProperty('--bird',`url(${LOGO_BIRD})`);if(typeof MAPREADY!=='undefined'&&MAPREADY){try{restyle()}catch(e){}}}
 applyLook();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;LOOK=b.dataset.look;store.set('look',LOOK);applyLook();$$('[data-look]').forEach(x=>x.classList.toggle('on',x===b));renderTrips();renderNow();renderCountries()});
