@@ -666,6 +666,14 @@ details.more{margin-top:6px}details.more summary{cursor:pointer;color:var(--cyan
 .mctl,.layerpop{transition:top .3s var(--ease)}
 .mctl,.layerpop{top:calc(var(--sat) + 158px)}
 #tchips.collapsed~.mctl,#tchips.collapsed~.layerpop{top:calc(var(--sat) + 74px)}
+/* v24: one top-row geometry on every tab */
+.ptop{height:calc(var(--sat) + 78px);background:none;transition:background .25s}
+.ptop.scrolled{background:linear-gradient(180deg,rgba(6,33,44,.97) 0%,rgba(6,33,44,.85) 70%,rgba(6,33,44,0) 100%)}
+html.deck .ptop.scrolled{background:linear-gradient(180deg,#0b2b38 0%,rgba(11,43,56,.88) 70%,rgba(11,43,56,0) 100%)}
+.ptop .row{top:calc(var(--sat) + 22px);bottom:auto;left:12px;right:12px;height:44px}
+.ptop .mini{position:absolute;left:56px;right:56px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{padding-top:calc(var(--sat) + 22px)}
+.page>h1.big:first-child{margin:0 60px 8px 2px;min-height:44px;display:flex;align-items:center}
 
 </style>
 </head>
