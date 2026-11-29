@@ -738,6 +738,7 @@ html.deck .aacts button{border-radius:8px}
 .rp-row.sel{background:rgba(255,255,255,.06)}
 .rp-st{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}.rp-st.v1{background:rgba(64,214,140,.16);color:#5be3a0}.rp-st.v3{background:rgba(255,162,74,.16);color:#ffb366}
 .rp-json{margin-top:10px}.rp-json summary{cursor:pointer;color:var(--ink2);font-size:13px}.rp-json pre{font-size:11px;line-height:1.35;background:rgba(0,0,0,.3);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap;color:var(--ink2)}
+.brf-row .brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16)!important;color:#ffa24a!important}
 
 </style>
 </head>
@@ -2510,7 +2511,7 @@ function youPill(){const el=$('#ctxBtn');if(!el)return;const hi=hereInfo();const
 $('#legend').addEventListener('click',e=>{e.stopPropagation();$('#legend').classList.toggle('open')});
 $('#ctxBtn').addEventListener('click',()=>{closeAll();flyTo(YOU.lon,YOU.lat,Math.max(MAP?MAP.getZoom():13,13.5))});
 function onMapClick(e){if(!MAPREADY)return;if(LP_SUPPRESS){LP_SUPPRESS=false;return}if(LP_MK){hideLP();return}const z=MAP.getZoom();
- if(z>=9){const f=MAP.queryRenderedFeatures(e.point,{layers:['d-fill']})[0];if(f)selectDistrict(f.properties.fid)}
+ selectDistrict(null);
  FLYING=true;MAP.easeTo({center:e.lngLat,duration:650,essential:true});MAP.once('moveend',()=>{FLYING=false;applyPadding();onMove()})}
 function selectDistrict(fid){if(MAPREADY)MAP.setFilter('d-sel',['==',['get','fid'],fid==null?-1:fid])}
 function flyTo(lon,lat,z){if(!MAP)return;FLYING=true;MAP.flyTo({center:[lon,lat],zoom:z,duration:1800,essential:true});MAP.once('moveend',()=>{FLYING=false;applyPadding()})}let FLYING=false;
@@ -3373,14 +3374,14 @@ async function tileUrls(){const st=await (await fetch(BASE_STYLE)).json();const 
  for(const s of Object.values(st.sources||{})){if(s.url){urls.add(s.url);try{const tj=await (await fetch(s.url)).json();(tj.tiles||[]).forEach(t=>tmpls.push(t))}catch(e){}}(s.tiles||[]).forEach(t=>tmpls.push(t))}
  if(st.sprite){const sp=Array.isArray(st.sprite)?st.sprite.map(x=>x.url):[st.sprite];sp.forEach(u=>['.json','.png','@2x.json','@2x.png'].forEach(x=>urls.add(u+x)))}
  if(st.glyphs){const fonts=new Set();(st.layers||[]).forEach(l=>{const f=l.layout&&l.layout['text-font'];if(Array.isArray(f)&&typeof f[0]==='string')fonts.add(f.join(','))});fonts.forEach(f=>['0-255','256-511','8192-8447'].forEach(r=>urls.add(st.glyphs.replace('{fontstack}',encodeURIComponent(f)).replace('{range}',r))))}
- const tiles=[];for(const t of tmpls)for(const[,,lon,lat]of OFF_CITIES)for(let z=0;z<=14;z++){const rad=z<8?0:z<11?1:z<13?2:z<14?3:4;const span=z<=10?0.5:z<=12?0.25:0.12;
+ const tiles=[];for(const t of tmpls)for(const[,,lon,lat]of OFF_CITIES)for(let z=0;z<=14;z++){const rad=z<8?0:z<11?1:z<13?2:z<14?3:4;const span=z<=10?0.5:z<=12?0.25:z===13?0.12:0.055;
   const x0=lon2t(lon-span*(z>=11?1:0),z)-(z<11?rad:0),x1=lon2t(lon+span*(z>=11?1:0),z)+(z<11?rad:0),y0=lat2t(lat+span*(z>=11?0.7:0),z)-(z<11?rad:0),y1=lat2t(lat-span*(z>=11?0.7:0),z)+(z<11?rad:0);
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)tiles.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
  return[...urls,...new Set(tiles)]}
 let OFF_BUSY=false;
 async function prepOffline(btn){if(OFF_BUSY)return;if(!('caches' in window)){notify({title:'Offline not supported',body:'This browser does not allow offline storage.',tag:'Aware'});return}OFF_BUSY=true;const lab=$('span',btn);
  try{try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
-  const cache=await caches.open('aware-tiles-v1');const urls=await tileUrls();
+  const cache=await caches.open('aware-tiles-v1');for(const k of await cache.keys())if(/\/14\/\d+\/\d+\.pbf/.test(k.url))await cache.delete(k);const urls=await tileUrls();
   let done=0,ok=0;const q=urls.slice();const work=async()=>{while(q.length){const u=q.shift();try{const hit=await cache.match(u);if(!hit){const r=await fetch(u,{mode:'cors'});if(r.ok){await cache.put(u,r.clone());ok++}}else ok++}catch(e){}done++;if(done%25===0||!q.length)lab.textContent=`Downloading map data… ${Math.round(done/urls.length*100)}%`}};
   await Promise.all(Array.from({length:8},work));store.set('offlineAt',Date.now());lab.textContent='Ready for offline use';
   let mb='';try{const e=await navigator.storage.estimate();mb=` About ${Math.round(e.usage/1048576)} MB stored.`}catch(e){}
