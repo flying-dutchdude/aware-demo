@@ -614,6 +614,11 @@ html.deck .arow .mapgo{border-radius:8px}
 html.deck .hero .mapgo.hm{border-radius:10px}
 .hero h2 .mapgo.hm{display:inline-grid;vertical-align:middle;margin:-6px 0 0 10px;width:34px;height:34px;align-self:auto}
 .hero h2 .mapgo.hm svg{width:17px;height:17px}
+/* v18: SOS overlay in the shield */
+#tabbar .sosico{position:relative;display:block;width:28px;height:28px;font-style:normal;transition:transform .45s var(--spring)}
+#tabbar .sosico svg{width:28px;height:28px}
+#tabbar .sosico b{position:absolute;left:0;right:0;top:9px;text-align:center;font:900 7.6px/1 var(--ui);letter-spacing:.02em;color:var(--pink,#ff4a79)}
+#tabbar button[data-t="safety"]{gap:1px}
 
 </style>
 </head>
@@ -682,7 +687,7 @@ html.deck .hero .mapgo.hm{border-radius:10px}
    <button data-t="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16zM10 20.5a2 2 0 0 0 4 0"/></svg><span>Alerts</span><em class="nb" id="abadge" style="font-style:normal">0</em></button>
    
    <button data-t="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Watchlist</span><em class="nb blue" id="tbadge" style="font-style:normal">0</em></button>
-   <button data-t="safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z"/></svg><span><em class="sosl">SOS</em> · Safety</span></button>
+   <button data-t="safety"><i class="sosico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z"/></svg><b>SOS</b></i><span>Safety</span></button>
   </nav>
   <button id="searchBtn" class="glass circle press" aria-label="Explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <div id="toast" class="glass reg" role="status"></div>
