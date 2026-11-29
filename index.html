@@ -3377,6 +3377,7 @@ async function tileUrls(){const st=await (await fetch(BASE_STYLE)).json();const 
  const tiles=[];for(const t of tmpls)for(const[,,lon,lat]of OFF_CITIES)for(let z=0;z<=14;z++){const rad=z<8?0:z<11?1:z<13?2:z<14?3:4;const span=z<=10?0.5:z<=12?0.25:z===13?0.12:0.055;
   const x0=lon2t(lon-span*(z>=11?1:0),z)-(z<11?rad:0),x1=lon2t(lon+span*(z>=11?1:0),z)+(z<11?rad:0),y0=lat2t(lat+span*(z>=11?0.7:0),z)-(z<11?rad:0),y1=lat2t(lat-span*(z>=11?0.7:0),z)+(z<11?rad:0);
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)tiles.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
+ try{const fl=document.querySelector('link[href*="fonts.googleapis.com/css"]');if(fl){urls.add(fl.href);const css=await (await fetch(fl.href)).text();(css.match(/https:\/\/fonts\.gstatic\.com\/[^)\s'"]+/g)||[]).forEach(u=>urls.add(u))}}catch(e){}
  return[...urls,...new Set(tiles)]}
 let OFF_BUSY=false;
 async function prepOffline(btn){if(OFF_BUSY)return;if(!('caches' in window)){notify({title:'Offline not supported',body:'This browser does not allow offline storage.',tag:'Aware'});return}OFF_BUSY=true;const lab=$('span',btn);
