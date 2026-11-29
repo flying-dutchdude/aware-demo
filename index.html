@@ -13,7 +13,7 @@
 <title>Aware · Manukai demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -486,6 +486,66 @@ a.arow{color:inherit;text-decoration:none}
 #stage.framed #dock{border-radius:0 0 46px 46px}
 
 #tabbar .nb.blue{background:#2f9be0}
+
+/* ===== v8: alternative look, closer to the Manukai website and pitch decks =====
+   deep teal-navy, flat panels with hairline cyan borders, light display type in cyan
+   with a closing full stop, pink for emphasis and forecasts, score pills like the deck cards,
+   eagle watermark, cyan footer stripe */
+.seg{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:.5px solid var(--line);margin-bottom:10px}
+.seg button{flex:1;height:38px;border-radius:10px;font-weight:600;font-size:14px;color:var(--ink2)}
+.seg button.on{background:rgba(92,216,247,.18);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(92,216,247,.5)}
+html.deck{--bg:#0b2b38;--bg2:#0d3242;--disp:"Manrope",var(--ui);--ui:"Manrope",-apple-system,system-ui,sans-serif;--line:rgba(92,216,247,.18);--line2:rgba(92,216,247,.1);--panel:rgba(8,30,40,.9)}
+html.deck body{font-family:var(--ui)}
+html.deck #phone{background:#0b2b38}
+/* glass becomes flat navy panels with a hairline */
+html.deck .glass,html.deck .glass.reg{background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid rgba(92,216,247,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.deck .glass::before,html.deck .glass::after{display:none}
+html.deck .ctx{border-radius:12px}
+html.deck .circle{border-radius:12px}
+html.deck .tslider{border-radius:12px}
+html.deck .mctl{border-radius:12px}
+html.deck #tabbar{border-radius:14px}
+html.deck #tabbar .lens{border-radius:10px;background:rgba(92,216,247,.14);box-shadow:inset 0 0 0 1px rgba(92,216,247,.45)}
+html.deck #tabbar button{border-radius:10px}
+html.deck #bsheet{border-radius:16px 16px 0 0}
+html.deck .sheet,html.deck .msheet{border-radius:16px 16px 0 0}
+html.deck .legend{border-radius:10px}
+/* panels inside sheets */
+html.deck .card,html.deck .list,html.deck .fbox{border-radius:8px;background:rgba(5,22,30,.55);border:1px solid var(--line)}
+html.deck .arow+.arow{border-top-color:var(--line2)}
+/* type: light display in cyan, closing full stop */
+html.deck .big{font-weight:300;font-size:40px;letter-spacing:-.01em;color:var(--cyan)}
+html.deck .big::after{content:"."}
+html.deck .hero h2,html.deck .here h3,html.deck .brf-h h2,html.deck .sos-hero h2{font-weight:400;letter-spacing:0}
+html.deck .brf-h h2{color:var(--cyan);font-weight:300;font-size:32px}
+html.deck .brf-h h2::after{content:"."}
+html.deck .sec{color:var(--cyan);font-weight:600;font-size:13.5px;letter-spacing:.02em}
+html.deck .sec a{color:var(--pink)}
+html.deck .lede{color:var(--ink2)}
+html.deck .fbox .s{font-weight:300;font-size:30px}
+html.deck .fbox .t i,html.deck .tk.fc i{background:var(--pink)}
+html.deck .ring b{font-weight:500}
+/* score pills like the deck cards: tinted fill, coloured hairline, coloured number */
+html.deck .badge{background:color-mix(in srgb,var(--c) 22%,rgba(5,22,30,.7))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent);color:color-mix(in srgb,var(--c) 70%,#fff);border-radius:8px;font-weight:700}
+/* buttons */
+html.deck .btn{border-radius:8px;font-weight:600}
+html.deck .btn.pri{background:var(--cyan);box-shadow:none;color:#05202a}
+html.deck .btn.sec{background:transparent;border:1px solid rgba(92,216,247,.45);color:var(--cyan)}
+html.deck .btn.sos-call,html.deck .btn.sos-btn{background:var(--pink);box-shadow:none}
+html.deck .chip{border-radius:8px}
+html.deck .chip.on{background:rgba(255,74,121,.16);border-color:rgba(255,74,121,.6)}
+html.deck .brf-row{border-radius:8px;background:linear-gradient(135deg,rgba(255,74,121,.14),rgba(5,22,30,.55));border-color:rgba(255,74,121,.4)}
+html.deck .brf-ic{background:rgba(255,74,121,.18);color:var(--pink);border-radius:8px}
+html.deck .tsl-fill{background:linear-gradient(90deg,rgba(92,216,247,.4),var(--cyan))}
+html.deck .tsl-thumb{border-radius:6px;background:var(--cyan);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+html.deck .tsl-top b{font-weight:600}
+/* eagle watermark on the list pages, cyan footer stripe as in the decks */
+html.deck #v-alerts,html.deck #v-countries,html.deck #v-trips{background:radial-gradient(120% 70% at 85% 0%,#0f3b4c 0%,#0b2b38 60%)}
+html.deck #v-alerts::before,html.deck #v-countries::before,html.deck #v-trips::before{content:"";position:absolute;right:-90px;top:120px;width:420px;height:420px;background:var(--bird) center/contain no-repeat;opacity:.045;pointer-events:none;filter:grayscale(1) brightness(2)}
+html.deck #dock{background:linear-gradient(180deg,rgba(8,30,40,0) 0%,rgba(8,30,40,.8) 40%,#081e28 75%)}
+html.deck #dock::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--cyan)}
+html.deck #tabbar .nb{border-radius:6px}
+html.deck .ptag{border-radius:6px}
 
 </style>
 </head>
@@ -1670,7 +1730,7 @@ function col(v){v=clamp(v,0,10);for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0
 const band=v=>v<2?'Minimal':v<4?'Low':v<6?'Moderate':v<8?'High':'Severe';
 function ring(v,size=64,label){const r=size/2-5,C=2*Math.PI*r,p=clamp(v/10,0,1);
  return `<div class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col(v)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/></svg><div><b style="font-size:${Math.round(size*.3)}px">${f1(v)}</b>${label?`<small>${esc(label)}</small>`:''}</div></div>`}
-const badge=v=>`<span class="badge" style="background:${col(v)}">${f1(v)}</span>`;
+const badge=v=>`<span class="badge" style="background:${col(v)};--c:${col(v)}">${f1(v)}</span>`;
 const trendTxt=t=>t==='up'?'<span class="tr up">↑ Rising</span>':t==='down'?'<span class="tr down">↓ Easing</span>':'<span class="tr flat">→ Stable</span>';
 const trendArrow=t=>t==='up'?'<span class="tr up">↑</span>':t==='down'?'<span class="tr down">↓</span>':'<span class="tr flat">→</span>';
 const chevSvg=`<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1 1 6 6-6 6"/></svg>`;
@@ -2019,6 +2079,7 @@ function demoHtml(){return`<img src="${LOGO_FULL}" alt="Manukai" style="width:22
  <h2 style="font:700 24px/1.15 var(--disp);margin:0 0 6px">Aware · interactive demo</h2><p class="p" style="color:var(--ink2)">Personal predictive threat intelligence for people on location. Zoom from the world into any of the 19 cities with district reports, scrub the time windows, change your profile, and open alerts, districts and countries.</p>
  <button class="btn pri press" id="simBtn">${ico('bell')}Simulate a live forecast alert</button>
  <button class="btn sec press" data-fb="General">${ico('msg')}Give feedback</button>
+ <div class="sec">Look</div><div class="seg look-seg"><button data-look="glass" class="${LOOK==='glass'?'on':''}">Liquid Glass</button><button data-look="deck" class="${LOOK==='deck'?'on':''}">Manukai deck</button></div>
  <button class="btn sec press" id="restartBtn">Restart onboarding</button>${HIDDEN_TRIPS.length?`<button class="btn sec press" id="restoreTrips">Restore demo trips</button>`:''}
  <div class="sec">Feedback collected on this device<a id="copyFb">${fbLog.length?'Copy all':''}</a></div>
  <div class="card">${fbLog.length?fbLog.slice(-6).reverse().map(f=>`<div class="log"><b>${'★'.repeat(f.stars||0)}</b> ${esc(f.ctx)}${f.tags.length?' · '+esc(f.tags.join(', ')):''}<br>${esc(f.text||'')}${f.who?' · '+esc(f.who):''}</div>`).join(''):'<div class="log" style="border:0">No feedback yet.</div>'}</div>
@@ -2311,6 +2372,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-brief]'))openBr
 function maybeBriefNotify(){if(!P.done||!P.brief)return;const d=new Date().toDateString();if(store.get('briefDay','')===d)return;store.set('briefDay',d);
  setTimeout(()=>notify({title:'Your daily briefing is ready',body:`${hereInfo().title} · ${allTrips().length} trip${allTrips().length===1?'':'s'} ahead. Tap to read.`,tag:'Aware · Briefing',act:openBriefing}),2500)}
 
+/* ---------- v8: alternative look (Manukai deck style) ---------- */
+let LOOK=(()=>{const q=new URLSearchParams(location.search).get('look');if(q==='deck'||q==='glass'){store.set('look',q);return q}return store.get('look','glass')})();
+function applyLook(){document.documentElement.classList.toggle('deck',LOOK==='deck');document.documentElement.style.setProperty('--bird',`url(${LOGO_BIRD})`);if(typeof MAPREADY!=='undefined'&&MAPREADY){try{restyle()}catch(e){}}}
+applyLook();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(!b)return;LOOK=b.dataset.look;store.set('look',LOOK);applyLook();$$('[data-look]').forEach(x=>x.classList.toggle('on',x===b));renderTrips();renderNow();renderCountries()});
 /* ---------- init ---------- */
 document.addEventListener('gesturestart',e=>e.preventDefault());
 ['#phone','#app','#v-now','#modal','#stage'].forEach(q=>{const el=$(q);if(el)el.addEventListener('scroll',()=>{if(el.scrollTop||el.scrollLeft){el.scrollTop=0;el.scrollLeft=0}})});
