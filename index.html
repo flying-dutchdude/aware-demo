@@ -679,6 +679,42 @@ html.deck .ptop.scrolled{background:linear-gradient(180deg,#0b2b38 0%,rgba(11,43
 .optdet{margin:-2px 0 10px;animation:fade .35s var(--ease)}
 #onb .st{padding-bottom:12px}
 #onb>.dots{margin:0 0 calc(var(--sab) + 26px)}
+/* v29: CEO review round */
+:root{--ink3:rgba(234,246,250,.6)}
+.arow .m span{font-size:12.5px}
+.ring small{font-size:10px}
+.hero .ring b{font-size:22px !important;opacity:.92}
+#alertsPage .chips{flex-wrap:wrap;overflow:visible;padding-right:0}
+.arow .why{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:var(--cyan);margin-right:6px}
+.verdict{display:flex;flex-direction:column;gap:2px;margin:-4px 0 14px;padding:10px 14px;border-radius:14px;border-left:4px solid}
+.verdict b{font:700 17px/1.2 var(--disp)}.verdict span{font-size:13.5px;color:var(--ink2);line-height:1.35}
+.verdict.v1{background:rgba(127,214,106,.12);border-color:#7fd66a}.verdict.v2{background:rgba(230,212,60,.12);border-color:#e6d43c}
+.verdict.v3{background:rgba(255,150,60,.13);border-color:#ff963c}.verdict.v4{background:rgba(255,74,90,.14);border-color:#ff4a5a}
+html.deck .verdict{border-radius:8px}
+.aacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.aacts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:.5px solid var(--line);font-size:12px;color:var(--ink2)}
+.aacts button svg{width:18px;height:18px}.aacts button.on{color:var(--cyan);border-color:rgba(92,216,247,.5);background:rgba(92,216,247,.12)}
+html.deck .aacts button{border-radius:8px}
+.bigrisk{margin-top:10px;padding-top:8px;border-top:.5px solid var(--line2);font-size:13px;color:var(--ink2)}
+.bigrisk span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px}
+.bigrisk b{color:var(--ink)}.bigrisk em{font-style:normal;font-weight:700}
+.offl{flex:none;font-size:10.5px;font-weight:700;color:var(--cyan);border:1px solid rgba(92,216,247,.45);border-radius:8px;padding:2px 6px;margin-right:6px}
+.tlmore summary{margin:4px 0 6px 2px}
+.lsstat{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2);line-height:1.4}.lsstat svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--cyan)}.lsstat b{color:var(--ink);font-weight:600}
+.safechk{text-align:center;padding-top:6px}.safechk h2{font:700 30px/1.1 var(--disp);margin:12px 0 8px}
+.sc-ic{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,74,121,.16);color:var(--pink)}.sc-ic svg{width:36px;height:36px}
+.btn.safe{background:#2fbf71;color:#04210f;border:0;font-weight:800;min-height:56px;font-size:17px}
+.safechk .sos-btn{min-height:56px;font-size:17px}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding:4px 2px}
+.cm{max-width:85%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.4}
+.cm.a{align-self:flex-start;background:rgba(255,255,255,.07);border:.5px solid var(--line)}.cm.u{align-self:flex-end;background:var(--cyan);color:#05202a}
+.chatin{display:flex;gap:8px;align-items:center}.chatin input{flex:1;min-width:0;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.08);padding:0 14px;font-size:16px;color:var(--ink)}
+.sgdates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}.sgdates label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink3)}
+.sgdates input{height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.08);padding:0 10px;font-size:16px;color:var(--ink)}
+.sgv{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:16px;border-left:5px solid}
+.sgv b{font:800 24px/1.1 var(--disp)}.sgv span{grid-column:1;font-size:13.5px;color:var(--ink2)}.sgv em{grid-column:2;grid-row:1/3;font:700 20px var(--disp);font-style:normal;opacity:.8}
+.sgv.go{background:rgba(127,214,106,.13);border-color:#7fd66a}.sgv.care{background:rgba(230,212,60,.13);border-color:#e6d43c}.sgv.recon{background:rgba(255,150,60,.14);border-color:#ff963c}.sgv.no{background:rgba(255,74,90,.15);border-color:#ff4a5a}
+#exTry{align-items:center;flex-wrap:wrap;overflow:visible}.chl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 2px 0 4px}
 
 </style>
 </head>
@@ -2003,6 +2039,26 @@ ALERTS.push(
   if(COUNTRIES.some(c=>c.cc===cc))return;
   COUNTRIES.push({cc,mk:null,name,region,lon,lat,score,trend,s,fh:null,fhs,eiu:null,gpi:null,cpi,rb:null,lgbt,emer,sit,keys});ISO_EXTRA[cc]=iso});
 
+/* v29: demo dates follow the real calendar. The demo data was written for Thu 26 Nov 2026;
+   every date in alerts, trips and time windows shifts by the number of days since then. */
+const DEMO_BASE=new Date(2026,10,26);
+const DOFF=Math.max(0,Math.round((new Date(new Date().toDateString())-DEMO_BASE)/864e5));
+const _WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],_WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const _MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],_MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function _resolve(d,wd,mo){if(mo){let m=_MONL.indexOf(mo);if(m<0)m=_MON.indexOf(mo);if(m<0)return null;return new Date(m<6?2027:2026,m,d)}
+ const w=_WD.indexOf(wd);let best=null,bd=1e9;for(let k=-25;k<=45;k++){const t=new Date(DEMO_BASE.getTime()+k*864e5);if(t.getDate()===d&&t.getDay()===w&&Math.abs(k)<bd){best=t;bd=Math.abs(k)}}return best}
+function shiftStr(s){if(!DOFF||typeof s!=='string')return s;
+ s=s.replace(/\b(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?(\d{1,2})(?: (January|February|March|April|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?\b(?!:)/g,(m,wd,d,mo)=>{
+  if(!wd&&!mo)return m;const dt=_resolve(+d,wd,mo);if(!dt)return m;const n=new Date(dt.getTime()+DOFF*864e5);
+  return (wd?_WD[n.getDay()]+' ':'')+n.getDate()+(mo?' '+(mo.length>3?_MONL:_MON)[n.getMonth()]:'')});
+ return s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)(s?)\b/g,(m,w,pl)=>_WDL[(_WDL.indexOf(w)+DOFF)%7]+pl)}
+function shiftISO(iso){if(!DOFF||!iso)return iso;const[y,m,d]=iso.split('-').map(Number);const n=new Date(y,m-1,d+DOFF);return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
+if(DOFF){
+ WINDOWS.forEach(w=>{w.label=shiftStr(w.label);w.sub=shiftStr(w.sub)});
+ ALERTS.forEach(a=>{['title','when','summary','sources'].forEach(k=>{if(a[k])a[k]=shiftStr(a[k])});['drivers','advice'].forEach(k=>{if(a[k])a[k]=a[k].map(shiftStr)})});
+ TRIPS.forEach(t=>{t.dates=shiftStr(t.dates);t.brief=shiftStr(t.brief);if(t.from)t.from=shiftISO(t.from);t.items.forEach(it=>{it.t=shiftStr(it.t);it.note=shiftStr(it.note);it.title=shiftStr(it.title)})});
+}
+
 const GEO_PARIS=`1|444,238|411,194 421,204 501,233 488,269 476,289 448,263 417,252 383,235 399,202 399,197 411,194
 2|469,204|503,227 501,233 484,227 421,204 411,194 458,181 514,197 503,227
 3|537,236|552,208 564,235 570,279 544,270 525,253 498,241 514,197 552,208
@@ -2389,7 +2445,7 @@ function addOverlays(){const before=firstSymbol();const font=labelFont();const[d
  MAP.addLayer({id:'d-line',type:'line',source:'districts',minzoom:8,paint:{'line-color':'rgba(220,244,250,0.55)','line-width':['interpolate',['linear'],['zoom'],9,0.6,14,1.6],'line-opacity':['interpolate',['linear'],['zoom'],8.5,0,10,0.8]}},before);
  MAP.addLayer({id:'d-sel',type:'line',source:'districts',filter:['==',['get','fid'],-1],paint:{'line-color':'#ffffff','line-width':3}});MAP.addLayer({id:'d-view',type:'line',source:'districts',filter:['==',['get','fid'],-1],paint:{'line-color':'#5cd8f7','line-width':2.2,'line-opacity':0.9}});MAP.addLayer({id:'c-view',type:'line',source:'countries',filter:['==',['get','cc'],'--'],paint:{'line-color':'#5cd8f7','line-width':1.8,'line-opacity':0.85}});
  MAP.addSource('dlabels',{type:'geojson',data:dL});
- MAP.addLayer({id:'d-lab',type:'symbol',source:'dlabels',minzoom:10.3,layout:{'text-field':['step',['zoom'],['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']}],11.6,['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']},'\n',{},['get','name'],{'font-scale':0.82}]],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],10.3,12,15,15],'text-padding':1,'text-max-width':9,'symbol-sort-key':['*',-1,['get','v']]},paint:{'text-color':'#e3f4f9','text-halo-color':'#041b23','text-halo-width':1.6}});
+ MAP.addLayer({id:'d-lab',type:'symbol',source:'dlabels',minzoom:11.2,layout:{'text-field':['step',['zoom'],['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']}],11.6,['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']},'\n',{},['get','name'],{'font-scale':0.82}]],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],10.3,12,15,15],'text-padding':1,'text-max-width':9,'symbol-sort-key':['*',-1,['get','v']]},paint:{'text-color':'#e3f4f9','text-halo-color':'#041b23','text-halo-width':1.6}});
  buildMarkers();
  loadCountries()}
 /* rings that cross the antimeridian (Russia, Fiji) draw stripes across the map: make them continuous */
@@ -2464,13 +2520,13 @@ function setDetent(d){detent=clamp(d,0,3);if(detent<3)$('#bbody').scrollTop=0;la
  BS.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true)})();
 
 let SEEN=null;
-function relA(){return filtA('you').filter(a=>sA(a)>=P.thr)}
+function relA(){return filtA('you').filter(a=>sA(a)>=(P.nHigh?6:P.thr))}
 function seenMap(){if(!SEEN){SEEN=store.get('seen',null);if(!SEEN){SEEN={};const r=relA();r.forEach(a=>{if(a.status==='Ongoing')SEEN[a.id]=sA(a)});const u=r.find(a=>a.status==='Active');if(u)SEEN[u.id]=Math.round((sA(u)-0.7)*10)/10;store.set('seen',SEEN)}}return SEEN}
 function aState(a){if(!(forYou(a)&&sA(a)>=P.thr))return'seen';const v=seenMap()[a.id];return v==null?'new':sA(a)-v>=0.5?'upd':'seen'}
 function markSeen(ids){const m=seenMap();ids.forEach(id=>{const a=alertById(id);if(a)m[id]=sA(a)});store.set('seen',m);alertBadge()}
 function alertBadge(){const n=relA().filter(a=>aState(a)!=='seen').length;const b=$('#abadge');if(b){b.textContent=n;b.style.display=n?'':'none'}}
 function aRow(a){const s=sA(a);const rs=aState(a);const st=rs==='upd'?'<span class="pill upd">Updated</span>':a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'';
- return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${S.alertFilter==='places'&&S.tab==='alerts'?(()=>{const n=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).sort((x,y)=>x[1]-y[1])[0];return n?'Near '+esc(n[0].name)+' · ':''})():''}${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
+ return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${S.alertFilter!=='places'&&forYou(a)&&!a._noWhy?`<em class="why">${esc(whyYou(a))}</em>`:''}${S.alertFilter==='places'&&S.tab==='alerts'?(()=>{const n=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).sort((x,y)=>x[1]-y[1])[0];return n?'Near '+esc(n[0].name)+' · ':''})():''}${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
 function fbox(a,label){const s=sA(a);return`<button class="fbox press" data-go="${a.id}"><div class="t"><i></i>${esc(label)}</div><div class="s" style="color:${col(s)}">${f1(s)}</div><div class="d">${esc(a.title)}</div></button>`}
 function stripHtml(fc){const peak=fc.reduce((m,x)=>x[1]!=null&&x[1]>m[1]?x:m,['',-1]);return`<div class="tod t7 mini">${fc.map(([l,x])=>`<div><em>${x!=null?f1(x):'–'}</em><i style="height:${((x||0)/10*46+5).toFixed(0)}px;background:${x!=null?col(x):'var(--line)'}"></i>${l}</div>`).join('')}</div>`}
 function renderNow(){youPill();const youMode=isYouCtx(CTX);let h='';
@@ -2513,12 +2569,12 @@ function showOnMap(id){const a=alertById(id);if(!a)return;closeAll();go('now');i
 /* ---------- alerts view ---------- */
 const AF=[['you','For you'],['trip','My trips'],['places','My places'],['city','Cities'],['global','Global'],['all','All']];
 function nearPlace(a){return !a.noMap&&(P.places||[]).some(p=>hav(p.lon,p.lat,a.lon,a.lat)<=2)}
-function filtA(f){return ALERTS.filter(a=>f==='you'?forYou(a):f==='places'?nearPlace(a):f==='trip'?(a.tags.includes('trip')||a.tags.includes('trip2')):f==='city'?!!a.city:f==='global'?!a.city:true).sort((a,b)=>sA(b)-sA(a))}
+function filtA(f){return ALERTS.filter(a=>f==='you'?forYou(a)&&!isMuted(a):f==='places'?nearPlace(a):f==='trip'?(a.tags.includes('trip')||a.tags.includes('trip2')):f==='city'?!!a.city:f==='global'?!a.city:true).sort((a,b)=>sA(b)-sA(a))}
 function renderAlerts(){const f=S.alertFilter;const all=filtA(f);const you=f==='you';const shown=you?all.filter(a=>sA(a)>=P.thr):all;const hidden=all.length-shown.length;
  const nw=shown.filter(a=>aState(a)!=='seen'),old=shown.filter(a=>aState(a)==='seen');
  const list=you?(nw.length?`<div class="sec">New<a data-markall>Mark all as read</a></div><div class="list">${nw.map(aRow).join('')}</div>`:'')+(old.length?`<div class="sec">Active for you</div><div class="list">${old.map(aRow).join('')}</div>`:'')
   :`<div class="list">${shown.map(aRow).join('')}</div>`;
- $('#alertsPage').innerHTML=`<h1 class="big">Alerts</h1><p class="lede">${you?(nw.length?`${nw.length} new · `:'All caught up · ')+`${shown.length} for you at RiskScore ${f1(P.thr)}+`:shown.length+' alerts'} · updated 15:42</p>
+ $('#alertsPage').innerHTML=`<h1 class="big">Alerts</h1><p class="lede">${you?(nw.length?`${nw.length} new · `:'All caught up · ')+`${shown.length} for you at RiskScore ${f1(P.thr)}+`:shown.length+' alerts'} · updated ${hm(new Date(Date.now()-18*60000))}</p>
  <div class="chips">${AF.map(([k,l])=>`<button class="chip${f===k?' on':''}" data-af="${k}">${l}</button>`).join('')}</div>
  ${shown.length?list:'<p class="lede" style="padding:14px">Nothing above your threshold.</p>'}
  ${hidden?`<p class="src">${hidden} lower-risk alert${hidden>1?'s':''} below your threshold of ${f1(P.thr)}. See them under All, or change the threshold in your profile.</p>`:''}
@@ -2532,7 +2588,7 @@ function cRow(c){const s=sC(c);return`<button class="arow" data-country="${c.cc}
 function worldMini(){let g='';WCELLS.forEach(([c,r,ch])=>{const C=CBYMK[ch];if(r<4||r>58)return;g+=`<circle cx="${c*6+3}" cy="${r*6+3}" r="2.2" fill="${C?col(sC(C)):'#24515f'}"${C?` data-country="${C.cc}"`:''}/>`});
  COUNTRIES.filter(c=>['NL','SG','IL','BE','CH','EE','LV','LT','LB','HK'].includes(c.cc)).forEach(c=>g+=`<circle cx="${wx(c.lon)}" cy="${wy(c.lat)}" r="5" fill="${col(sC(c))}" stroke="#06212c" stroke-width="1.5" data-country="${c.cc}"/>`);
  return`<div class="wmap"><svg viewBox="120 24 900 330">${g}</svg></div>`}
-function renderCountries(){const q=S.countryQ.trim().toLowerCase();const ex=S.exTab||'cities';
+function renderCountries(){exChips();const q=S.countryQ.trim().toLowerCase();const ex=S.exTab||'cities';
  ['#exSeg','#countrySort','#exTry'].forEach(x=>$(x).style.display=q?'none':'');$('#wmini').style.display=q||ex!=='countries'?'none':'';
  if(q){$('#citiesList').innerHTML=searchHtml(q).replace('<p class="lede" style="padding:14px 2px">No results in the demo data.</p>','')+'<div id="geoRes"></div>';$('#countriesList').innerHTML='';geoSearch(q);return}
  $$('#exSeg [data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===ex));$$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));
@@ -2551,10 +2607,10 @@ function renderTrips(){setTimeout(tripBadge,0);const wt=S.wTab||'trips';const se
   $('#tripsList').innerHTML=seg+`<p class="lede" style="margin:4px 2px 12px">Hotels, offices, homes and meeting places Aware always monitors. You get a notification when risk around a place passes your threshold of ${f1(P.thr)}.${over?` <b style="color:var(--ink)">${over} above threshold now.</b>`:''}</p><button class="btn sec press addtrip" data-addplace>${ico('plus')}Save my current position</button>`
   +(P.places.length?`<div class="list">${P.places.map(p=>wm(placeRow(p),p.lon,p.lat,14.5)).join('')}</div>`:'<p class="lede" style="padding:14px 2px">No places yet.</p>')
   +`<p class="src">Tip: long-press anywhere on the map to save that spot as a place.</p>`;return}
- $('#tripsList').innerHTML=seg+`<button class="btn sec press addtrip" id="addTrip">${ico('plus')}Add trip</button>`+allTrips().map(t=>`<div class="card trip${S.tripOpen===t.id?' open':''}" data-tid="${t.id}"><button class="top" data-topen="${t.id}" aria-expanded="${S.tripOpen===t.id}"><div><h3>${esc(t.title)}${tChg(t)?'<span class="pill upd">Forecast changed</span>':''}</h3><div class="when">${esc(t.purpose)} · ${esc(t.dates)}${tChg(t)?` · was ${f1(tSeen()[t.id])}`:''}</div></div>${ring(t.score,62,'trip')}<span class="tchev">${chevSvg}</span></button>
- <div class="tbody"><div class="tin"><div class="brief"><b>${ico('spark')}Forecast briefing</b>${esc(t.brief)}</div>
- <div class="tl">${t.items.map(it=>{const ref=typeof it.ref==='string'?`data-alert="${it.ref}"`:!it.ref?'':it.ref.cityRep?`data-city="${it.ref.cityRep}"`:it.ref.cc?`data-country="${it.ref.cc}"`:`data-dist="${it.ref.city}:${it.ref.d}"`;return`<button class="it" ${ref}><span class="dot" style="background:${col(it.score)}"></span><div><div class="tt">${esc(it.t)}</div><div class="ti">${esc(it.title)}</div><div class="tn">${esc(it.note)}</div></div><div class="sc" style="color:${col(it.score)}">${f1(it.score)}</div></button>`}).join('')}</div>
- <button class="btn sec press" data-trip="${t.id}" style="margin-top:6px">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+`<p class="src">A trip is marked when its forecast moved by 0.5 or more since you last opened it.</p>`}
+ $('#tripsList').innerHTML=seg+`<div class="vbtns" style="margin-top:0"><button class="btn sec press addtrip" id="addTrip" style="margin:0">${ico('plus')}Add trip</button><button class="btn sec press" data-import style="margin:0">Import trips</button></div>`+allTrips().map(t=>`<div class="card trip${S.tripOpen===t.id?' open':''}" data-tid="${t.id}"><button class="top" data-topen="${t.id}" aria-expanded="${S.tripOpen===t.id}"><div><h3>${esc(t.title)}${tChg(t)?'<span class="pill upd">Forecast changed</span>':''}</h3><div class="when">${esc(t.purpose)} · ${esc(t.dates)}${tChg(t)?` · was ${f1(tSeen()[t.id])}`:''}</div></div>${P.offline&&P.offline[t.id]?'<span class="offl">Offline ready</span>':''}${ring(t.score,62)}<span class="tchev">${chevSvg}</span></button>
+ <div class="tbody"><div class="tin"><div class="brief"><b>${ico('spark')}Forecast briefing</b>${esc(t.brief)}${bigRisk(t)}</div>
+ ${tlHtml(t)}
+ <div class="vbtns"><button class="btn sec press" data-tshare="${t.id}">${ico('pin')}Share trip</button><button class="btn sec press" data-toff="${t.id}">${P.offline&&P.offline[t.id]?ico('check')+'Saved offline':'Save offline'}</button></div><button class="btn sec press" data-trip="${t.id}" style="margin-top:6px">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+`<p class="src">A trip is marked when its forecast moved by 0.5 or more since you last opened it.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){S.wTab=b.dataset.wt;renderTrips();const sc=$('#v-trips .scroll');if(sc)sc.scrollTop=0}});
 document.addEventListener('click',e=>{const to=e.target.closest('[data-topen]');if(to){const id=to.dataset.topen;S.tripOpen=S.tripOpen===id?null:id;if(S.tripOpen)tMark(id);$$('#tripsList .trip').forEach(c=>{const o=c.dataset.tid===S.tripOpen;c.classList.toggle('open',o);$('.top',c).setAttribute('aria-expanded',o)});if(S.tripOpen)setTimeout(()=>{const c=$(`#tripsList .trip[data-tid="${S.tripOpen}"]`);c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})},320);return}
  if(e.target.closest('#checkin'))notify({title:'Check-in sent',body:`Your security team can see you checked in at 15:42 from ${hereInfo().title}.`,tag:'Aware'});if(e.target.closest('#shareIt'))notify({title:'Itinerary shared',body:'Paris and Dubai trips shared with your organisation’s Birdseye portal.',tag:'Aware'});
@@ -2569,7 +2625,7 @@ function openSheet(title,html,onMount){const sh=document.createElement('div');sh
  const mv=e=>{if(!st)return;sh.style.transform=`translateY(${Math.max(0,e.clientY-st.y)}px)`};
  const up=e=>{if(!st)return;const dy=e.clientY-st.y;sh.style.transition='';sh.style.transform='';st=null;if(dy>110)closeTop()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);sh._off=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
- $('[data-close]',sh).addEventListener('click',closeTop);if(onMount)onMount(sh);return sh}
+ $('[data-close]',sh).addEventListener('click',closeTop);if(onMount)onMount(sh);try{decorate(sh)}catch(e){}return sh}
 function closeTop(){const sh=stack.pop();if(!sh)return;sh._off();sh.classList.remove('on');setTimeout(()=>sh.remove(),450);const prev=stack[stack.length-1];if(prev)prev.classList.remove('under');else{MOD.classList.remove('on');selectDistrict(null)}}
 function closeAll(){while(stack.length)closeTop()}
 $('.dim',MOD).addEventListener('click',closeTop);
@@ -2577,13 +2633,13 @@ $('.dim',MOD).addEventListener('click',closeTop);
 function openAlert(id){const a=alertById(id);if(!a)return;if(aState(a)!=='seen'){markSeen([id]);setTimeout(()=>{renderAlerts();renderNow()},450)}const o=adjA(a);const cat=CATS[a.cat];
  const st=a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'<span class="pill">Ongoing</span>';
  const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(a.title)}${hmap(a.lon,a.lat,12.5)}</h2><div class="sub">${esc(a.place)}</div></div></div>
- <div class="meta">${st}<span class="pill">${esc(cat.label)}</span>${forYou(a)?'<span class="pill me">Relevant to you</span>':''}<span class="pill">${trendTxt(a.trend)}</span></div>
+ <div class="meta">${st}<span class="pill">${esc(cat.label)}</span>${forYou(a)?`<span class="pill me">For you: ${esc(whyYou(a)||'relevant')}</span>`:''}<span class="pill">${trendTxt(a.trend)}</span></div>
  ${adjBox(a.score,o)}
  <div class="kv"><div><small>${a.status==='Forecast'?'Predicted window':'Timing'}</small><b>${esc(a.when)}</b></div><div><small>Confidence</small><b>${a.conf}%</b></div><div><small>Updated</small><b>${esc(a.upd)}</b></div></div>
  <div class="sec" style="margin-top:6px">Assessment</div><p class="p">${esc(a.summary)}</p>
  <div class="sec">Why this score</div><div class="card"><ul class="ul">${a.drivers.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
- <div class="sec">What to do</div><div class="card"><ul class="ul adv">${a.advice.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
- <div style="margin-top:16px">${!a.noMap?`<button class="btn pri press" data-go="${a.id}">${ico('map')}Show on map</button>`:''}<button class="btn sec press" data-fb="Alert: ${esc(a.title)}">${ico('msg')}Feedback on this alert</button></div>
+ <div class="sec">What to do</div><div class="card"><ul class="ul adv">${advFilter(a.advice).map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
+ ${alertActs(a)}<div style="margin-top:16px"><button class="btn sec press" data-chat="${esc(a.title)}">${ico('msg')}Ask an analyst about this</button><button class="btn sec press" data-fb="Alert: ${esc(a.title)}">${ico('msg')}Feedback on this alert</button></div>
  <p class="src">Sources: ${esc(a.sources)}.<br>Demo data: the RiskScore, confidence and forecast window are illustrative.</p>`;
  openSheet(a.status==='Forecast'?'Forecast alert':'Alert',html)}
 
@@ -2631,6 +2687,8 @@ function openCity(k){const I=CITY_INFO[k];if(!I)return;const v=cityOverall(k);co
  ${ctxHtml({cc:I.cc})}
  ${adviceHtml([...alertAdv(al.filter(a=>a.win.includes(S.win))),...cityAdv(k),...countryAdv(I.cc)])}
  ${al.length?`<div class="sec">Current alerts</div><div class="list">${al.map(aRow).join('')}</div>`:''}
+ <button class="btn pri press" data-shouldgo="city:${k}">${ico('spark')}Should I go?</button>
+ ${medHtml(I.lon,I.lat)}
  <div class="sec">Highest-risk areas</div><div class="list">${ds.slice(0,5).map(dRow).join('')}</div>
  <div class="sec">Lowest-risk areas</div><div class="list">${ds.slice(-3).reverse().map(dRow).join('')}</div>
  <div style="margin-top:16px"><button class="btn pri press" data-cfly="${k}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="City: ${esc(I.name)}">${ico('msg')}Feedback on this report</button></div>
@@ -2655,7 +2713,7 @@ function openCountry(cc){const c=COUNTRIES.find(x=>x.cc===cc);if(!c)return;const
  <div class="sec">Democracy, rights and stability</div><div class="card">${idx.map(([n,v,p,s])=>`<div class="idx"><b>${n}</b><span class="val">${esc(v)}</span>${p!=null?`<span class="t"><i style="width:${clamp(p,2,100).toFixed(0)}%"></i></span>`:''}<small>${esc(s)}</small></div>`).join('')}</div>
  <div class="sec">Beyond the travel advice</div><div class="card"><ul class="ul">${c.keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
  <div class="sec">Emergency numbers</div><div class="card" style="font:700 20px var(--disp)">${esc(c.emer)}</div>
- <div style="margin-top:16px"><button class="btn pri press" data-cmap="${c.cc}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="Country: ${esc(c.name)}">${ico('msg')}Feedback on this profile</button></div>
+ <button class="btn pri press" data-shouldgo="country:${c.cc}" style="margin-top:12px">${ico('spark')}Should I go?</button><div style="margin-top:8px"><button class="btn sec press" data-cmap="${c.cc}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="Country: ${esc(c.name)}">${ico('msg')}Feedback on this profile</button></div>
  <p class="src">Indices: ${esc(INDEX_SOURCES)}.<br>Overall RiskScore and sub-scores: Manukai assessment, illustrative demo values.</p>`;
  openSheet('Country profile',html)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmap]');if(!b)return;const cc=b.dataset.cmap;const c=COUNTRIES.find(x=>x.cc===cc);closeAll();go('now');setDetent(1);
@@ -2691,7 +2749,7 @@ $('#searchBtn').addEventListener('click',()=>{closeAll();if(S.tab==='countries')
 /* ---------- profile sheet ---------- */
 function profileHtml(){return`<div class="hero"><div class="circle glass" style="width:64px;height:64px">${ico('person')}</div><div><h2>Your profile</h2><div class="sub">Personalises every RiskScore you see</div></div></div>
  <div class="sec">Your work</div><div id="pwork">${workHtml('p')}</div>
- <div class="sec">Notifications</div><div class="card"><div class="tog" style="border:0"><div><b>Daily briefing at 07:00</b><span>Your position, places, trips and what is coming up</span></div><button class="sw${P.brief?' on':''}" data-sw="brief" aria-label="Daily briefing"></button></div></div><div class="sec">Personal factors</div><div class="card">
+ <div class="sec">Notifications</div><div class="card"><div class="tog" style="border:0"><div><b>Daily briefing at 07:00</b><span>Your position, places, trips and what is coming up</span></div><button class="sw${P.brief?' on':''}" data-sw="brief" aria-label="Daily briefing"></button></div>${notifHtml()}</div><div class="sec">Personal factors</div><div class="card">
  <div class="selrow"><div><b>Nationality</b></div><select id="pnat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="tog"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes in country scores</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
  <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div>
@@ -2712,7 +2770,7 @@ let fbLog=store.get('feedback',[]);
 function dispInfo(){const cs=getComputedStyle($('#sabProbe'));const sat=getComputedStyle(document.documentElement).getPropertyValue('--sat');const t=document.createElement('div');t.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden';document.body.appendChild(t);const st=t.offsetHeight;t.remove();const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;return`Display: ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height} · safe ${st}/${$('#sabProbe').offsetHeight} · ${sa?'home screen':'browser'} · app ${$('#phone').offsetHeight}`}
 function demoHtml(){return`<img src="${LOGO_FULL}" alt="Manukai" style="width:220px;margin:6px 0 16px">
  <h2 style="font:700 24px/1.15 var(--disp);margin:0 0 6px">Aware · interactive demo</h2><p class="p" style="color:var(--ink2)">Personal predictive threat intelligence for people on location. Zoom from the world into any of the ${Object.keys(CITY_INFO).length} cities with district reports, scrub the time windows, change your profile, and open alerts, districts and countries.</p>
- <button class="btn pri press" id="simBtn">${ico('bell')}Simulate a live forecast alert</button>
+ <div class="sec">Simulate</div><button class="btn pri press" id="simBtn">${ico('bell')}Live forecast alert</button><button class="btn sec press" data-sim="incident">${ico('shield')}Incident near you: “Are you safe?”</button><button class="btn sec press" data-sim="pretrip">${ico('brief')}Pre-trip briefing (72 h)</button><button class="btn sec press" data-sim="arrive">${ico('plane')}Arrival briefing in Dubai</button>
  <button class="btn sec press" data-fb="General">${ico('msg')}Give feedback</button>
  ${locHtml()}
  <div class="sec">Look</div><div class="seg look-seg"><button data-look="deck" class="${LOOK==='deck'?'on':''}">Manukai</button><button data-look="glass" class="${LOOK==='glass'?'on':''}">Liquid Glass</button></div>
@@ -2985,7 +3043,8 @@ function renderSafety(force){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.
  :`<button class="sos-hold" id="sosHold" aria-label="SOS: press and hold for 2 seconds"><i class="fill"></i><b>SOS</b><span>Press and hold for 2 seconds</span></button>`}
  ${SOS_ON?'':`<p class="src" style="text-align:center;margin-top:-2px">SOS alerts your security team, shares your live position and starts a call to ${esc(num||'112')}.</p>`}
  <div class="sec">Check-in</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button>
- <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button><button class="btn sec press" id="msgTeam">${ico('msg')}Message security team</button>
+ <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button><button class="btn sec press" data-chat="">${ico('msg')}Talk to an analyst</button>
+ ${shareHtml()}
  <div class="sec">Nearest hospitals</div><div class="list" id="safeHosp"><p class="lede" style="padding:14px;margin:0">Looking up hospitals near you…</p></div>
  <p class="src">Demo: SOS, calls, check-ins, team messages and sharing with the team are simulated, so no real emergency service is contacted. Emergency numbers, crisis lines and hospitals are real.</p>`;
  loadHospitals($('#safeHosp'));bindHold();sosTab()}
@@ -3100,6 +3159,109 @@ addEventListener('resize',frame);
 frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();sosTab();
 if(!P.done)showOnb(0);
 }
+
+
+/* ================= v29: CEO review round ================= */
+/* --- why is this for me --- */
+function tripOf(a){return allTrips().find(t=>t.items&&t.items.some(it=>it.ref===a.id))||(a.tags.includes('trip')?TRIPS.find(x=>x.id==='paris'):a.tags.includes('trip2')?TRIPS.find(x=>x.id==='dubai'):null)}
+function whyYou(a){const np=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).filter(x=>x[1]<=2&&!a.noMap).sort((x,y)=>x[1]-y[1])[0];if(np)return 'Near '+np[0].name;
+ const t=tripOf(a);if(t&&!HIDDEN_TRIPS.includes(t.id))return 'Your '+t.title+' trip · '+String(t.dates).split('–')[0].trim();
+ if(P.role==='aircrew'&&a.tags.includes('aircrew'))return 'Aircrew';if(P.nat==='US'&&a.tags.includes('us'))return 'US citizen';if(P.sector==='defence'&&a.tags.includes('defence'))return 'Your employer';
+ const h=hereInfo();if(a.city&&h.city===a.city)return 'Your position';if(a.cc==='NL'||a.city==='AMS')return 'Your home country';return 'Your profile'}
+/* --- advice for the right person --- */
+function advFilter(list){return(list||[]).filter(t=>!(/^Aircrew:/i.test(t)&&P.role!=='aircrew')&&!(/^US citizens?:/i.test(t)&&P.nat!=='US'))}
+/* --- follow, mute, share, not relevant --- */
+let MUTED=store.get('muted',[]),FOLLOW=store.get('follow',[]);
+const isMuted=a=>MUTED.includes(a.id);
+function alertActs(a){const f=FOLLOW.includes(a.id),m=isMuted(a);return`<div class="aacts"><button class="press${f?' on':''}" data-afollow="${a.id}">${ico('bell')}<span>${f?'Following':'Follow'}</span></button><button class="press" data-ashare="${a.id}">${ico('pin')}<span>Share</span></button><button class="press${m?' on':''}" data-amute="${a.id}">${ico('x')}<span>${m?'Muted':'Not relevant'}</span></button></div>`}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-afollow]');if(b){const id=b.dataset.afollow;const on=!FOLLOW.includes(id);FOLLOW=on?[...FOLLOW,id]:FOLLOW.filter(x=>x!==id);store.set('follow',FOLLOW);b.classList.toggle('on',on);$('span',b).textContent=on?'Following':'Follow';if(on)notify({title:'Following this alert',body:'You get a notification when its RiskScore, timing or advice changes.',tag:'Aware'});return}
+ b=e.target.closest('[data-amute]');if(b){const id=b.dataset.amute;const on=!MUTED.includes(id);MUTED=on?[...MUTED,id]:MUTED.filter(x=>x!==id);store.set('muted',MUTED);b.classList.toggle('on',on);$('span',b).textContent=on?'Muted':'Not relevant';if(on)notify({title:'Thanks, noted',body:'This alert is removed from For you. Aware will show fewer alerts like it.',tag:'Aware'});renderAlerts();renderNow();return}
+ b=e.target.closest('[data-ashare]');if(b){const a=alertById(b.dataset.ashare);const text=`${a.title} (${a.place}): ${a.when}. RiskScore ${f1(sA(a))}. Via Aware by Manukai.`;(async()=>{try{if(navigator.share){await navigator.share({title:a.title,text});return}}catch(x){return}try{await navigator.clipboard.writeText(text);notify({title:'Copied',body:'Alert summary copied to share.',tag:'Aware'})}catch(x){}})()}});
+/* --- trips: timeline, biggest risk, share, offline, import --- */
+function tlItem(it){const ref=typeof it.ref==='string'?`data-alert="${it.ref}"`:!it.ref?'':it.ref.cityRep?`data-city="${it.ref.cityRep}"`:it.ref.cc?`data-country="${it.ref.cc}"`:`data-dist="${it.ref.city}:${it.ref.d}"`;return`<button class="it" ${ref}><span class="dot" style="background:${col(it.score)}"></span><div><div class="tt">${esc(it.t)}</div><div class="ti">${esc(it.title)}</div><div class="tn">${esc(it.note)}</div></div><div class="sc" style="color:${col(it.score)}">${f1(it.score)}</div></button>`}
+function tlHtml(t){const it=t.items||[];if(it.length<=3)return`<div class="tl">${it.map(tlItem).join('')}</div>`;return`<div class="tl">${it.slice(0,2).map(tlItem).join('')}</div><details class="more tlmore"><summary>Show full itinerary (${it.length-2} more)</summary><div class="tl">${it.slice(2).map(tlItem).join('')}</div></details>`}
+function bigRisk(t){const it=(t.items||[]).slice().sort((a,b)=>b.score-a.score)[0];return it?`<div class="bigrisk"><span>Biggest risk on this trip</span><b>${esc(it.title)}</b> · ${esc(it.t)} · <em style="color:${col(it.score)}">${f1(it.score)}</em></div>`:''}
+if(!P.offline)P.offline={};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-toff]');if(b){const id=b.dataset.toff;P.offline[id]=!P.offline[id];saveP();const t=allTrips().find(x=>x.id===id);if(P.offline[id])notify({title:'Saved for offline use',body:`${t?t.title:'Trip'}: briefing, emergency numbers, hospitals and map area stored on your phone (about 18 MB).`,tag:'Aware'});renderTrips();return}
+ b=e.target.closest('[data-tshare]');if(b){const t=allTrips().find(x=>x.id===b.dataset.tshare);openSheet('Share trip',`<div class="hero"><div class="circle glass" style="width:64px;height:64px">${ico('pin')}</div><div><h2>${esc(t.title)}</h2><div class="sub">${esc(t.dates)}</div></div></div>
+  <p class="p">People you share with see the itinerary, the forecast and changes. Your live location is only shared under your location settings.</p>
+  <button class="btn pri press" data-shto="assistant">Share with my assistant</button><button class="btn sec press" data-shto="security">Share with security team</button><button class="btn sec press" data-shto="family">Share with family</button>`,sh=>sh.addEventListener('click',ev=>{const x=ev.target.closest('[data-shto]');if(!x)return;closeTop();notify({title:'Trip shared',body:`${t.title} shared with your ${x.dataset.shto==='assistant'?'assistant':x.dataset.shto==='security'?'security team':'family'}. They get updates when the forecast changes.`,tag:'Aware'})}));return}
+ if(e.target.closest('[data-import]')){openSheet('Import trips',`<p class="p">Let Aware find your trips so you never have to type them.</p>
+  <button class="opt" data-imp="cal"><span class="oi">${ico('brief')}</span><span><b>Connect calendar</b><span>Outlook or Google: picks up flights, hotels and meetings</span></span></button>
+  <button class="opt" data-imp="mail"><span class="oi">${ico('msg')}</span><span><b>Forward booking emails</b><span>Send confirmations to trips@aware.manuk.ai</span></span></button>
+  <button class="opt" data-imp="tmc"><span class="oi">${ico('plane')}</span><span><b>Connect your travel agency</b><span>SAP Concur, Amex GBT, BCD, CWT</span></span></button>
+  <p class="src">Demo: connecting simulates finding one new trip.</p>`,sh=>sh.addEventListener('click',ev=>{const x=ev.target.closest('[data-imp]');if(!x)return;closeTop();
+   const d0=new Date();d0.setDate(d0.getDate()+15);const d1=new Date(d0);d1.setDate(d1.getDate()+1);const iso=d=>d.toISOString().slice(0,10);
+   if(!USER_TRIPS.some(u=>u.k==='LON')){const u={id:'u'+Date.now(),type:'city',k:'LON',from:iso(d0),to:iso(d1)};USER_TRIPS.push(u);store.set('trips',USER_TRIPS)}renderTrips();renderNow();
+   notify({title:'1 new trip found',body:`London, ${d0.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}: flight and hotel from your ${x.dataset.imp==='cal'?'calendar':x.dataset.imp==='mail'?'booking email':'travel agency'}. Aware is now watching it.`,tag:'Aware'})}))}});
+/* --- location sharing --- */
+if(!P.share)P.share='sos';if(P.prec==null)P.prec=false;
+function shareHtml(){const S2={sos:'SOS and check-ins only',trips:'During trips',always:'Always'};const see=P.share==='sos'?'nothing, unless you trigger SOS, miss a check-in or check in':P.share==='trips'?`your ${P.prec?'precise':'approximate (about 5 km)'} location during trips, plus SOS and check-ins`:`your ${P.prec?'precise':'approximate (about 5 km)'} location at all times`;
+ return`<div class="sec">Location sharing</div><div class="card"><div class="lsstat">${ico('lock')}<span>Your company sees <b>${esc(see)}</b>.</span></div>
+ <div class="chips pfc" style="margin:10px 0 4px;padding:0;flex-wrap:wrap">${Object.entries(S2).map(([k,v])=>`<button class="chip${P.share===k?' on':''}" data-lshare="${k}">${v}</button>`).join('')}</div>
+ ${P.share!=='sos'?`<div class="tog"><div><b>Precise location</b><span>Off: shared as an area of about 5 km, enough to know if you are near an incident without revealing your exact address</span></div><button class="sw${P.prec?' on':''}" data-lprec aria-label="Precise location"></button></div>`:''}
+ <p class="src" style="margin:6px 0 0">SOS always shares your precise location with your security team.</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lshare]');if(b){P.share=b.dataset.lshare;saveP();SAFE_KEY='';renderSafety(true);return}if(e.target.closest('[data-lprec]')){P.prec=!P.prec;saveP();SAFE_KEY='';renderSafety(true)}});
+/* --- notifications --- */
+['nHigh','nTrips','nArrive','nQuiet'].forEach((k,i)=>{if(P[k]==null)P[k]=i>0});
+function notifHtml(){const T=[['nHigh','Only High and Severe','Notify at RiskScore 6.0 and above instead of your alert threshold'],['nTrips','Pre-trip briefings','72 hours and 24 hours before you leave'],['nArrive','Arrival briefing','When you land: three things to know'],['nQuiet','Quiet hours 22:00–07:00','Only alerts that need action now come through']];
+ return T.map(([k,t,s])=>`<div class="tog"><div><b>${t}</b><span>${s}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('')+`<button class="btn sec press" data-sim="pretrip" style="margin:10px 0 4px">${ico('bell')}Preview a notification</button>`}
+/* --- simulations from the Manukai menu --- */
+function nextTrip(){return allTrips().map(t=>[t,tripFrom(t)]).filter(x=>x[1]==null||x[1]>=0).sort((a,b)=>(a[1]??99)-(b[1]??99)).map(x=>x[0])[0]}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sim]');if(!b)return;const k=b.dataset.sim;closeAll();
+ setTimeout(()=>{if(k==='incident'){notify({title:'Are you safe?',body:`Incident reported 1.1 km from you near ${hereInfo().title.split(',')[0]}. Tap to respond.`,tag:'Aware · Incident',act:openSafeCheck});setTimeout(openSafeCheck,1600)}
+  if(k==='pretrip'){const t=nextTrip()||TRIPS[0];notify({title:`${t.title} in 72 hours`,body:String(t.brief).split('. ')[0]+'.',tag:'Aware · Pre-trip briefing',act:()=>{S.wTab='trips';S.tripOpen=t.id;renderTrips();go('trips')}})}
+  if(k==='arrive'){notify({title:'Welcome to Dubai',body:'1. Flights on Gulf routes change at short notice. 2. Know your hotel’s shelter area. 3. Emergency: 999.',tag:'Aware · Arrival',act:()=>openCity('DXB')})}},600)});
+function openSafeCheck(){closeAll();const hi=hereInfo();openSheet('Incident near you',`<div class="safechk"><div class="sc-ic">${ico('shield')}</div><h2>Are you safe?</h2>
+ <p class="p">Explosion reported near <b>${esc(hi.title.split(',')[0])}</b>, about 1.1 km from your position. Police have set up a cordon. Avoid the area.</p>
+ <button class="btn safe press" data-safe="ok">${ico('check')}I’m safe</button><button class="btn sos-btn press" data-safe="help">I need help</button><button class="btn sec press" data-safe="far">I’m not in the area</button>
+ <p class="src">Your answer goes to your security team with your ${P.prec?'precise':'approximate'} location. Demo: simulated incident.</p></div>`,sh=>sh.addEventListener('click',ev=>{const x=ev.target.closest('[data-safe]');if(!x)return;const v=x.dataset.safe;closeAll();
+  if(v==='help'){go('safety');setTimeout(()=>activateSOS(),300)}else notify({title:v==='ok'?'Marked safe':'Thanks for letting us know',body:v==='ok'?'Your security team has been told you are safe. We will keep you updated on the incident.':'Your security team knows you are not near the incident.',tag:'Aware · Incident'})}))}
+/* --- talk to an analyst --- */
+function analystReply(q){q=q.toLowerCase();
+ if(/lagos|nigeria/.test(q))return'For Lagos I would keep the trip but tighten logistics: a vetted driver from the airport, no road moves after dark, and stay on Victoria Island or Ikoyi. I will check with our local partner and come back within the hour.';
+ if(/dubai|gulf|uae|qatar|bahrain/.test(q))return'Dubai itself is calm, but the Gulf strike cycle drives short-notice flight changes. Book flexible tickets, keep a day of slack, and know your hotel’s shelter area. I will flag it if the outlook changes before you fly.';
+ if(/paris|france|strike|bastille/.test(q))return'Paris is fine for meetings. Avoid the march routes on strike days and allow extra time for trains. I suggest a taxi from Gare du Nord rather than the metro at peak time.';
+ if(/kyiv|ukraine/.test(q))return'Travel to Kyiv needs a full security plan: shelter at every location, a fixer and an evacuation route. Let me put you in touch with our operations lead before you book.';
+ return'Thanks, I am looking at this now. For a quick answer: check the alerts on your route and keep your phone charged. I will reply with a full assessment within the hour.'}
+function openChat(ctx){const msgs=[['a',`Hi, I am Sanne from the Manukai operations centre.${ctx?` I see you are looking at “${ctx}”.`:''} How can I help?`]];
+ const draw=sh=>{$('#chatlog',sh).innerHTML=msgs.map(([w,t])=>`<div class="cm ${w}">${esc(t)}</div>`).join('');const l=$('#chatlog',sh);l.scrollTop=l.scrollHeight};
+ openSheet('Talk to an analyst',`<div class="chatlog" id="chatlog"></div><div class="chips" style="margin:8px 0;flex-wrap:wrap;padding:0">${['Should I still go to Lagos next week?','Is Dubai safe right now?','What should I avoid in Paris?'].map(x=>`<button class="chip" data-cq="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ <div class="chatin"><input id="chatq" placeholder="Ask anything about your trip or location" autocomplete="off"><button class="btn pri press" id="chatgo" style="margin:0;width:auto;padding:0 16px">Send</button></div><p class="src">Demo: replies are simulated. In production you reach a Manukai analyst 24/7.</p>`,sh=>{draw(sh);
+  const send=t=>{if(!t)return;msgs.push(['u',t]);draw(sh);$('#chatq',sh).value='';setTimeout(()=>{msgs.push(['a','typing…']);draw(sh)},400);setTimeout(()=>{msgs.pop();msgs.push(['a',analystReply(t)]);draw(sh)},1700)};
+  $('#chatgo',sh).addEventListener('click',()=>send($('#chatq',sh).value.trim()));$('#chatq',sh).addEventListener('keydown',ev=>{if(ev.key==='Enter')send(ev.target.value.trim())});
+  sh.addEventListener('click',ev=>{const c=ev.target.closest('[data-cq]');if(c)send(c.dataset.cq)})})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b)openChat(b.dataset.chat)});
+/* --- medical and trusted transport --- */
+function medHtml(lon,lat){const id='med'+Math.round(Math.random()*1e6);setTimeout(()=>{const el=document.getElementById(id);if(el)hospAt(lon,lat,el)},50);
+ return`<div class="sec">Medical and transport</div><div class="list" id="${id}"><p class="lede" style="padding:14px;margin:0">Looking up hospitals…</p></div>
+ <div class="card" style="margin-top:8px"><div class="kvr"><span>Approved airport transfer and drivers</span><b style="font-size:14px">Set by your organisation</b></div><p class="src" style="margin:4px 0 0">In the business version your travel desk adds vetted drivers, clinics and hotels here.</p></div>`}
+async function hospAt(x,y,el){let res=[];for(const s of[0.05,0.15]){try{const j=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=hospital&limit=12&bounded=1&accept-language=en&viewbox=${x-s},${y+s*0.75},${x+s},${y-s*0.75}`).then(r=>r.json());res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum|hospital/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
+ const seen=new Set();res=res.sort((a,b)=>a.d-b.d).filter(h=>!seen.has(h.n)&&seen.add(h.n)).slice(0,3);
+ el.innerHTML=res.length?res.map(h=>`<a class="arow" href="https://maps.apple.com/?daddr=${h.lat},${h.lon}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>Hospital · ${h.d.toFixed(1)} km from the centre · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospitals found in the map data.</p>'}
+/* --- should I go? --- */
+function goVerdict(v){return v<4?['go','Go','Normal precautions'] : v<6?['care','Go with care','Plan around the risks below'] : v<7.5?['recon','Reconsider','Essential travel only, with a security plan'] : ['no','Don’t go','Postpone unless your security team approves']}
+function shouldGoScore(kind,k,from,to){const today=new Date(new Date().toDateString());const d0=Math.round((from-today)/864e5),d1=Math.round((to-today)/864e5);const wins=WINDOWS.filter((w,i)=>{const off=w.k==='now'||w.k==='tonight'?0:+w.k.slice(1);return off>=d0&&off<=d1});
+ if(kind==='city'){const base=cityOverall(k,'now');const v=wins.length?Math.max(...wins.map(w=>cityOverall(k,w.k))):base;const al=ALERTS.filter(a=>a.city===k&&(!wins.length||wins.some(w=>a.win.includes(w.k)))).sort((a,b)=>sA(b)-sA(a));return{v,al,far:!wins.length,name:cityName(k),cc:CITY_INFO[k].cc}}
+ const C=COUNTRIES.find(x=>x.cc===k);const al=ALERTS.filter(a=>(a.cc===k||(a.city&&CITY_INFO[a.city]&&CITY_INFO[a.city].cc===k))&&(!a.city||!wins.length||wins.some(w=>a.win.includes(w.k)))).sort((a,b)=>sA(b)-sA(a));const v=Math.max(sC(C),...al.filter(a=>!a.city).map(a=>sA(a)*0.9));return{v,al,far:!wins.length,name:C.name,cc:k}}
+function openShouldGo(spec){const[kind,k]=spec.split(':');const t0=new Date();t0.setDate(t0.getDate()+7);const t1=new Date(t0);t1.setDate(t1.getDate()+3);const iso=d=>d.toISOString().slice(0,10);
+ openSheet('Should I go?',`<div class="sgdates"><label>From<input type="date" id="sg0" value="${iso(t0)}"></label><label>To<input type="date" id="sg1" value="${iso(t1)}"></label></div><div id="sgres"></div>`,sh=>{
+  const run=()=>{const f=new Date($('#sg0',sh).value),t=new Date($('#sg1',sh).value);if(isNaN(f)||isNaN(t))return;const r=shouldGoScore(kind,k,f,t);const[c,w,sub]=goVerdict(r.v);const C=COUNTRIES.find(x=>x.cc===r.cc);
+   $('#sgres',sh).innerHTML=`<div class="sgv ${c}"><b>${w}</b><span>${esc(r.name)} · ${esc(sub)}</span><em>${f1(r.v)}</em></div>
+   <div class="sec">Why</div><div class="card"><ul class="ul">${r.al.slice(0,3).map(a=>`<li>${esc(a.title)} <span class="srct">${f1(sA(a))}</span></li>`).join('')}${C?`<li>National picture: ${esc(cTop(C))}</li>`:''}${r.far?'<li>Your dates are beyond the 10-day forecast: this is based on the current picture. Confidence improves closer to departure.</li>':''}</ul></div>
+   ${adviceHtml([...alertAdv(r.al),...(kind==='city'?cityAdv(k):[]),...countryAdv(r.cc)],3)}
+   <button class="btn pri press" data-sgadd>${ico('plus')}Add as trip and watch it</button>`};
+  sh.addEventListener('change',run);sh.addEventListener('click',ev=>{if(!ev.target.closest('[data-sgadd]'))return;const u={id:'u'+Date.now(),type:kind==='city'?'city':'country',k,from:$('#sg0',sh).value,to:$('#sg1',sh).value};USER_TRIPS.push(u);store.set('trips',USER_TRIPS);closeAll();S.wTab='trips';S.tripOpen=u.id;renderTrips();renderNow();go('trips');notify({title:'Trip added',body:'Aware is now watching this trip and will brief you 72 hours before you leave.',tag:'Aware'})});run()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shouldgo]');if(b)openShouldGo(b.dataset.shouldgo)});
+/* --- verdict first, number second --- */
+function verdictOf(v){return v<3?['v1','Normal precautions']:v<5?['v2','Take care']:v<7?['v3','High risk: limit exposure']:['v4','Avoid if you can']}
+function decorate(sh){const hero=$('.hero',sh);const b=hero&&$('.ring b',hero);if(!b||$('.verdict',sh))return;const v=parseFloat(b.textContent);if(isNaN(v))return;const[c,w]=verdictOf(v);
+ const li=$('.adv li',sh);const act=li?li.childNodes[0].textContent.trim():'';const el=document.createElement('div');el.className='verdict '+c;el.innerHTML=`<b>${esc(w)}</b>${act?`<span>${esc(act)}</span>`:''}`;hero.after(el)}
+/* --- explore: your trips and recently viewed instead of demo examples --- */
+let RECENT=store.get('recent',[]);
+function track(label,q){RECENT=[q,...RECENT.filter(x=>x!==q)].slice(0,4);store.set('recent',RECENT)}
+{const oc=openCity,oco=openCountry;openCity=function(k){if(CITY_INFO[k])track(k,cityName(k));return oc.apply(this,arguments)};openCountry=function(cc){const C=COUNTRIES.find(x=>x.cc===cc);if(C)track(cc,C.name);return oco.apply(this,arguments)}}
+function exChips(){const el=$('#exTry');if(!el)return;const tr=allTrips().map(t=>t.title);const rc=RECENT.filter(x=>!tr.includes(x));el.innerHTML=(tr.length?`<span class="chl">Your trips</span>`+tr.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')+(rc.length?`<span class="chl">Recent</span>`+rc.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')}
 
 </script>
 </body>
