@@ -602,6 +602,11 @@ html.deck .sos-hold{border-radius:14px;background:var(--pink);box-shadow:none}
 .sos-live span{color:var(--ink2);font-size:13.5px;line-height:1.35;display:block}
 .sos-live .btn{margin:12px 0 0}
 .emc{margin-bottom:12px}
+/* v16: show-on-map shortcut in Explore rows */
+.arow .mapgo{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-4px 2px -4px 4px;border-radius:50%;background:rgba(92,216,247,.12);color:var(--cyan,#5cd8f7)}
+.arow .mapgo svg{width:18px;height:18px}
+.arow .mapgo:active{background:rgba(92,216,247,.3)}
+html.deck .arow .mapgo{border-radius:8px}
 
 </style>
 </head>
@@ -2145,7 +2150,7 @@ function worldMini(){let g='';WCELLS.forEach(([c,r,ch])=>{const C=CBYMK[ch];if(r
 function renderCountries(){const q=S.countryQ.trim().toLowerCase();$('#wmini').style.display=q?'none':'';$('#countrySort').style.display=q?'none':'';$('#exTry').style.display=q?'none':'';if(q){$('#citiesList').innerHTML=searchHtml(q);$('#countriesList').innerHTML='';return}let list=COUNTRIES.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);
  list.sort(S.countrySort==='risk'?(a,b)=>sC(b)-sC(a):(a,b)=>a.name.localeCompare(b.name));
  $('#countriesList').innerHTML=list.map(cRow).join('')||'<p class="lede" style="padding:14px">No match in the demo set.</p>';
- $$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));$('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML=q?'':`<div class="sec">City reports</div><div class="list">${CITY_KEYS.map(cityRow).join('')}</div><div class="sec">Countries</div>`}
+ $$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));$('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML=q?'':`<div class="sec">City reports</div><div class="list">${CITY_KEYS.map(k=>{const I=CITY_INFO[k]||CITIES.find(c=>c.k===k)||{};return wm(cityRow(k),I.lon,I.lat,I.z||11.5)}).join('')}</div><div class="sec">Countries</div>`}
 $('#cq').addEventListener('input',e=>{S.countryQ=e.target.value;renderCountries()});
 $('#countrySort').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){S.countrySort=b.dataset.cs;renderCountries()}});
 
@@ -2242,14 +2247,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cmap]');if
 
 /* ---------- search ---------- */
 const PLACE_SEARCH=[['Dubai',55.27,25.2,9],['Bahrain',50.55,26.07,8],['Tallinn',24.75,59.44,10],['Benghazi',20.07,32.12,10],['Kyiv',30.52,50.45,9]];
+function wm(h,lon,lat,z){if(!isFinite(lon)||!isFinite(lat))return h;const k=h.lastIndexOf(chevSvg);if(k<0)return h;return h.slice(0,k)+`<span class="mapgo" role="button" aria-label="Show on map" data-mapgo="${lon},${lat},${z}">${ico('map')}</span>`+h.slice(k)}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mapgo]');if(!m)return;e.preventDefault();e.stopPropagation();const[lo,la,z]=m.dataset.mapgo.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),380)},true);
 function searchHtml(q){const pl=PLACE_SEARCH.filter(p=>p[0].toLowerCase().includes(q));
  const cs=COUNTRIES.filter(c=>c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);const as=ALERTS.filter(a=>(a.title+' '+a.place).toLowerCase().includes(q));
  const cs2=CITY_KEYS.filter(k=>cityName(k).toLowerCase().includes(q));const ds=CITY_KEYS.flatMap(k=>Object.values(DIST(k))).filter(d=>(d.full+' '+d.note).toLowerCase().includes(q));
  const mp=(P.places||[]).filter(p=>p.name.toLowerCase().includes(q));
- return (cs2.length?`<div class="sec">City reports</div><div class="list">${cs2.map(cityRow).join('')}</div>`:'')+(mp.length?`<div class="sec">My places</div><div class="list">${mp.map(placeRow).join('')}</div>`:'')
+ return (cs2.length?`<div class="sec">City reports</div><div class="list">${cs2.map(k=>{const I=CITY_INFO[k]||CITIES.find(c=>c.k===k)||{};return wm(cityRow(k),I.lon,I.lat,I.z||11.5)}).join('')}</div>`:'')+(mp.length?`<div class="sec">My places</div><div class="list">${mp.map(p=>wm(placeRow(p),p.lon,p.lat,14.5)).join('')}</div>`:'')
   +(pl.length?`<div class="sec">Places</div><div class="list">${pl.map(p=>`<button class="arow" data-fly="${p[1]},${p[2]},${p[3]}"><span class="cc">${ico('pin')}</span><div class="m"><b>${esc(p[0])}</b><span>Fly to on map</span></div>${chevSvg}</button>`).join('')}</div>`:'')
-  +(ds.length?`<div class="sec">Districts</div><div class="list">${ds.slice(0,10).map(d=>{const v=distScore(d.city,d.key);return`<button class="arow" data-dist="${d.city}:${d.key}">${badge(v)}<div class="m"><b>${esc(d.full)}</b><span>${esc(cityName(d.city))}</span></div>${chevSvg}</button>`}).join('')}</div>`:'')
-  +(cs.length?`<div class="sec">Countries</div><div class="list">${cs.map(cRow).join('')}</div>`:'')+(as.length?`<div class="sec">Alerts</div><div class="list">${as.map(aRow).join('')}</div>`:'')
+  +(ds.length?`<div class="sec">Districts</div><div class="list">${ds.slice(0,10).map(d=>{const v=distScore(d.city,d.key);return wm(`<button class="arow" data-dist="${d.city}:${d.key}">${badge(v)}<div class="m"><b>${esc(d.full)}</b><span>${esc(cityName(d.city))}</span></div>${chevSvg}</button>`,d.ctr[0],d.ctr[1],13.4)}).join('')}</div>`:'')
+  +(cs.length?`<div class="sec">Countries</div><div class="list">${cs.map(c=>wm(cRow(c),c.lon,c.lat,5.2)).join('')}</div>`:'')+(as.length?`<div class="sec">Alerts</div><div class="list">${as.map(a=>wm(aRow(a),a.lon,a.lat,12.5)).join('')}</div>`:'')
   ||'<p class="lede" style="padding:14px 2px">No results in the demo data.</p>'}
 document.addEventListener('click',e=>{const sq=e.target.closest('[data-sq]');if(sq){$('#cq').value=sq.dataset.sq;S.countryQ=sq.dataset.sq;renderCountries();return}
  const f=e.target.closest('[data-fly]');if(f){const[lo,la,z]=f.dataset.fly.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),380)}});
