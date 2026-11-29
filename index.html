@@ -1313,7 +1313,7 @@ ALERTS.push(
   drivers:['Record-low shootings citywide (NYPD, 9 Nov)','Subway major crime up while overall crime falls','Late-night ridership is thin'],
   advice:['At night, use busy cars and stand back from the platform edge','Use ride-hail for late journeys to outer boroughs'],
   sources:'NYPD figures reported 9 Nov 2026 · Manukai crime model'},
- {id:'fra-bhf', city:'FRA', title:'Open drug scene and robberies by the main station', cat:'crime', place:'Bahnhofsviertel, Frankfurt', lon:8.6700, lat:50.1080, win:['now','tonight','thu','sat','sun'], score:6.6, trend:'up', conf:82, status:'Ongoing', when:'Daily · worst after dark', upd:'today', tags:['night','trip'],
+ {id:'fra-bhf', city:'FRA', title:'Open drug scene and robberies by the main station', cat:'crime', place:'Bahnhofsviertel, Frankfurt', lon:8.6700, lat:50.1080, win:['now','tonight','thu','sat','sun'], score:6.6, trend:'up', conf:82, status:'Ongoing', when:'Daily · worst after dark', upd:'today', tags:['night'],
   summary:'The Bahnhofsviertel next to Frankfurt Hauptbahnhof has one of Germany’s most visible open drug scenes. The number of people with severe addiction counted there rose by almost 60% to 311 in March 2026. The city and state launched an emergency programme with a new police station and more surveillance.',
   drivers:['311 people with severe addiction counted (March 2026), up from 195','Night-time weapons ban zone and video surveillance','Construction works concentrate the scene on fewer streets'],
   advice:['Leave the station by the north side and avoid Niddastrasse and Taunusstrasse at night','Keep bags closed and do not engage with sellers'],
@@ -3160,7 +3160,7 @@ function tripOf(a){return allTrips().find(t=>t.items&&t.items.some(it=>it.ref===
 function whyYou(a){const np=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).filter(x=>x[1]<=2&&!a.noMap).sort((x,y)=>x[1]-y[1])[0];if(np)return 'Near '+np[0].name;
  const t=tripOf(a);if(t&&!HIDDEN_TRIPS.includes(t.id))return 'Your '+t.title+' trip · '+String(t.dates).split('–')[0].trim();
  if(P.role==='aircrew'&&a.tags.includes('aircrew'))return 'Aircrew';if(P.nat==='US'&&a.tags.includes('us'))return 'US citizen';if(P.sector==='defence'&&a.tags.includes('defence'))return 'Your employer';
- const h=hereInfo();if(a.city&&h.city===a.city)return 'Your position';if(a.cc==='NL'||a.city==='AMS')return 'Your home country';return 'Your profile'}
+ const h=hereInfo();if(!a.noMap&&hav(YOU.lon,YOU.lat,a.lon,a.lat)<=2)return 'Near you';if(a.city&&h.city===a.city)return 'Your city · '+cityName(a.city);if(a.cc==='NL'||a.city==='AMS')return 'Your home country';return 'Your profile'}
 /* --- advice for the right person --- */
 function advFilter(list){return(list||[]).filter(t=>!(/^Aircrew:/i.test(t)&&P.role!=='aircrew')&&!(/^US citizens?:/i.test(t)&&P.nat!=='US'))}
 /* --- follow, mute, share, not relevant --- */
