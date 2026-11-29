@@ -612,6 +612,8 @@ html.deck .arow .mapgo{border-radius:8px}
 .hero .mapgo.hm{flex:none;align-self:flex-start;margin-left:auto;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(92,216,247,.14);color:var(--cyan,#5cd8f7);cursor:pointer}
 .hero .mapgo.hm svg{width:20px;height:20px}
 html.deck .hero .mapgo.hm{border-radius:10px}
+.hero h2 .mapgo.hm{display:inline-grid;vertical-align:middle;margin:-6px 0 0 10px;width:34px;height:34px;align-self:auto}
+.hero h2 .mapgo.hm svg{width:17px;height:17px}
 
 </style>
 </head>
@@ -2198,7 +2200,7 @@ $('.dim',MOD).addEventListener('click',closeTop);
 
 function openAlert(id){const a=alertById(id);if(!a)return;if(aState(a)!=='seen'){markSeen([id]);setTimeout(()=>{renderAlerts();renderNow()},450)}const o=adjA(a);const cat=CATS[a.cat];
  const st=a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'<span class="pill">Ongoing</span>';
- const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(a.title)}</h2><div class="sub">${esc(a.place)}</div></div>${hmap(a.lon,a.lat,12.5)}</div>
+ const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(a.title)}${hmap(a.lon,a.lat,12.5)}</h2><div class="sub">${esc(a.place)}</div></div></div>
  <div class="meta">${st}<span class="pill">${esc(cat.label)}</span>${forYou(a)?'<span class="pill me">Relevant to you</span>':''}<span class="pill">${trendTxt(a.trend)}</span></div>
  ${adjBox(a.score,o)}
  <div class="kv"><div><small>${a.status==='Forecast'?'Predicted window':'Timing'}</small><b>${esc(a.when)}</b></div><div><small>Confidence</small><b>${a.conf}%</b></div><div><small>Updated</small><b>${esc(a.upd)}</b></div></div>
@@ -2213,7 +2215,7 @@ function openDistrict(city,key){const d=DIST(city)[key];const v=distScore(city,k
  const base=distScore(city,key,'now','crime');const tod=[['Morning',base-0.6],['Afternoon',base],['Evening',base+d.n*0.6],['Night',base+d.n+(P.solo?0.4:0)]].map(([l,x])=>[l,clamp(x,0,10)]);
  const evs=EVENTS.filter(e=>e.city===city&&e.d[key]!=null).map(e=>alertById(e.alert));
  const adv=v>=6?['Keep valuables out of sight and your phone in hand only when needed','Prefer taxis or ride-hail after dark','Avoid crowds and gatherings during forecast events']:v>=4?['Normal precautions plus extra care with phones and bags','Check the forecast before evenings out']:['Normal precautions'];
- const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(d.full)}</h2><div class="sub">${esc(cityName(city))} · ${esc(winLabel(S.win))}${S.layer!=='all'?' · '+(S.layer==='crime'?'crime layer':'unrest layer'):''}</div></div>${hmap(d.ctr[0],d.ctr[1],13.4)}</div>
+ const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(d.full)}${hmap(d.ctr[0],d.ctr[1],13.4)}</h2><div class="sub">${esc(cityName(city))} · ${esc(winLabel(S.win))}${S.layer!=='all'?' · '+(S.layer==='crime'?'crime layer':'unrest layer'):''}</div></div></div>
  <div class="kv"><div><small>Crime</small><b style="color:${col(c)}">${f1(c)}</b></div><div><small>Civil unrest</small><b style="color:${col(u)}">${f1(u)}</b></div><div><small>Night uplift</small><b>+${f1(d.n)}</b></div></div>
  <p class="p">${esc(d.note)}</p>
  <div class="sec">Crime through the day</div><div class="card"><div class="tod">${tod.map(([l,x])=>`<div><em>${f1(x)}</em><i style="height:${(x/10*70+6).toFixed(0)}px;background:${col(x)}"></i>${l}</div>`).join('')}</div></div>
@@ -2229,7 +2231,7 @@ function openCity(k){const I=CITY_INFO[k];if(!I)return;const v=cityOverall(k);co
  const ds=Object.values(DIST(k)).map(d=>({d,v:distScore(k,d.key)})).sort((a,b)=>b.v-a.v);
  const al=ALERTS.filter(a=>a.city===k).sort((a,b)=>sA(b)-sA(a));const C=COUNTRIES.find(c=>c.cc===I.cc);
  const dRow=({d,v})=>`<button class="arow" data-dist="${k}:${d.key}">${badge(v)}<div class="m"><b>${esc(distLabel(d))}</b><span>${esc(d.note)}</span></div>${chevSvg}</button>`;
- const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(I.name)}</h2><div class="sub">City report · ${esc(winLabel(S.win))}${C?' · '+esc(C.name):''}</div></div>${hmap(I.lon,I.lat,I.z||11.5)}</div>
+ const html=`<div class="hero">${ring(v,84,band(v))}<div><h2>${esc(I.name)}${hmap(I.lon,I.lat,I.z||11.5)}</h2><div class="sub">City report · ${esc(winLabel(S.win))}${C?' · '+esc(C.name):''}</div></div></div>
  <div class="kv"><div><small>Highest area</small><b style="color:${col(sc.max)}">${f1(sc.max)}</b></div><div><small>City average</small><b style="color:${col(sc.avg)}">${f1(sc.avg)}</b></div><div><small>Alerts</small><b>${al.length}</b></div></div>
  <div class="sec" style="margin-top:6px">Assessment</div><p class="p">${esc(I.sum)}</p>
  <div class="sec">Key advice</div><div class="card"><ul class="ul adv">${I.keys.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -2250,7 +2252,7 @@ function openCountry(cc){const c=COUNTRIES.find(x=>x.cc===cc);if(!c)return;const
   c.gpi?['Global Peace Index','#'+c.gpi+' of 163',(163-c.gpi)/162*100,'Institute for Economics & Peace, 2026. Lower rank is more peaceful']:null,
   ['Corruption Perceptions',c.cpi+'/100',c.cpi,'Transparency International CPI 2025. Higher is cleaner'],
   ['LGBTQ+ rights',lg,c.rb!=null?c.rb:null,(c.rb!=null?'ILGA-Europe Rainbow Map 2026. ':'')+c.lgbt]].filter(Boolean);
- const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.region)} · ${trendTxt(c.trend)}</div></div>${hmap(c.lon,c.lat,5.2)}</div>
+ const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(c.name)}${hmap(c.lon,c.lat,5.2)}</h2><div class="sub">${esc(c.region)} · ${trendTxt(c.trend)}</div></div></div>
  ${adjBox(c.score,o)}
  <p class="p">${esc(c.sit)}</p>
  ${al.length?`<div class="sec">Current alerts</div><div class="list">${al.slice(0,4).map(aRow).join('')}</div>`:''}
@@ -2627,7 +2629,7 @@ function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
   $('#plsave',sh).addEventListener('click',()=>{const n=$('#plname',sh).value.trim()||PTYPES[type][0];P.places.push({id:'p'+Date.now(),name:n,type,lon:+lon.toFixed(5),lat:+lat.toFixed(5)});S.wTab='places';saveP();closeTop();buildMarkers();renderNow();renderTrips();
    notify({title:'Place saved',body:`${n} is now on your watch list.`,tag:'Aware'})});setTimeout(()=>$('#plname',sh).focus(),350)})}
 function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=placeScore(p);
- openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}</h2><div class="sub">${esc(s.i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div>${hmap(p.lon,p.lat,14.5)}</div>
+ openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}${hmap(p.lon,p.lat,14.5)}</h2><div class="sub">${esc(s.i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
  ${s.v!=null&&s.v>=P.thr?`<div class="card warn">Above your alert threshold of ${f1(P.thr)}. You will get a notification when this changes.</div>`:''}
  ${s.na.length?`<div class="sec">Alerts within 2 km</div><div class="list">${s.na.map(aRow).join('')}</div>`:'<p class="lede">No alerts within 2 km for this time window.</p>'}
  <div style="margin-top:16px"><button class="btn pri press" data-plfly="${p.id}">${ico('map')}Show on map</button>${s.i.city?`<button class="btn sec press" data-city="${s.i.city}">${esc(cityName(s.i.city))} city report</button>`:''}<button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
