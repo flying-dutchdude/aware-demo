@@ -642,6 +642,29 @@ html.deck .hero .mapgo.hm{border-radius:10px}
 details.more{margin-top:6px}details.more summary{cursor:pointer;color:var(--cyan);font-size:13px;font-weight:600;list-style:none;padding:4px 0}details.more summary::-webkit-details-marker{display:none}
 .lp-note{margin:4px 10px 6px;font-size:11.5px;line-height:1.35;color:var(--ink3);max-width:200px}
 .layerpop{max-height:calc(100% - var(--sat) - 220px);overflow:auto}
+/* v23: you-pill on top, card follows the map, collapsible time slider */
+.ctx .yi{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin-left:-8px;background:rgba(255,255,255,.08);color:var(--ink2)}
+.ctx .yi svg{width:15px;height:15px}
+.ctx .yi.gps{background:rgba(92,216,247,.2);color:var(--cyan)}
+.cmode{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:1px}
+.cmode.view{color:var(--cyan)}
+.tod.t7.mini{height:74px;margin:2px 0 0}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.vbtns .btn{margin:0;font-size:14px;padding:0 10px}
+.nexttrip{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.04)}
+.tsl-top{cursor:pointer;align-items:center}
+.tsl-clk{display:none;color:var(--ink3)}.tsl-clk svg{width:15px;height:15px;display:block}
+.tsl-chev{flex:none;display:grid;place-items:center;width:18px;color:var(--ink3);transform:rotate(-90deg);transition:transform .3s}
+.tsl-chev svg{width:7px;height:12px}
+.tslider.collapsed{right:auto;max-width:calc(100% - 84px);padding:9px 12px 9px 12px}
+.tslider.collapsed .tsl-track{display:none}
+.tslider.collapsed .tsl-chev{transform:rotate(90deg)}
+.tslider.collapsed .tsl-clk{display:block}
+.tslider.collapsed #tslSub{display:none}
+.tslider.collapsed .tsl-fc{margin-left:6px}
+.tslider.fcwin.collapsed{box-shadow:inset 0 0 0 1.5px var(--cyan)}
+.tslider.fcwin.collapsed #tslLab,.tslider.fcwin.collapsed .tsl-clk{color:var(--cyan)}
+.mctl,.layerpop{transition:top .3s var(--ease)}
+#tchips.collapsed~.mctl,#tchips.collapsed~.layerpop{top:calc(var(--sat) + 124px)}
 
 </style>
 </head>
@@ -2064,7 +2087,7 @@ function initMap(){
  catch(e){$('#map').innerHTML='<p class="maperr">This device cannot display the interactive map (WebGL unavailable).</p>';return}
  MAP.touchZoomRotate.disableRotation();MAP.keyboard.disableRotation&&MAP.keyboard.disableRotation();
  MAP.on('style.load',()=>{restyle();addOverlays();MAPREADY=true;applyPadding();onZoom();onMove()});
- MAP.on('zoom',onZoom);MAP.on('moveend',onMove);
+ MAP.on('zoom',onZoom);MAP.on('moveend',onMove);MAP.on('dragstart',()=>{if(SL_OPEN&&!SL_DRAG){SL_OPEN=false;$('#tchips').classList.add('collapsed');store.set('slOpen',false)}});
  MAP.on('click',onMapClick);
  MAP.on('error',e=>{if(e&&e.error&&/style/i.test(String(e.error.message||'')))$('#map').insertAdjacentHTML('beforeend','<p class="maperr">Map tiles unavailable right now.</p>')});
 }
@@ -2088,7 +2111,7 @@ function addOverlays(){const before=firstSymbol();const font=labelFont();const[d
  MAP.addSource('districts',{type:'geojson',data:dF});
  MAP.addLayer({id:'d-fill',type:'fill',source:'districts',minzoom:8,paint:{'fill-color':['get','col'],'fill-opacity':['interpolate',['linear'],['zoom'],8.5,0,10,0.34,13,0.26,16,0.12]}},before);
  MAP.addLayer({id:'d-line',type:'line',source:'districts',minzoom:8,paint:{'line-color':'rgba(220,244,250,0.55)','line-width':['interpolate',['linear'],['zoom'],9,0.6,14,1.6],'line-opacity':['interpolate',['linear'],['zoom'],8.5,0,10,0.8]}},before);
- MAP.addLayer({id:'d-sel',type:'line',source:'districts',filter:['==',['get','fid'],-1],paint:{'line-color':'#ffffff','line-width':3}});
+ MAP.addLayer({id:'d-sel',type:'line',source:'districts',filter:['==',['get','fid'],-1],paint:{'line-color':'#ffffff','line-width':3}});MAP.addLayer({id:'d-view',type:'line',source:'districts',filter:['==',['get','fid'],-1],paint:{'line-color':'#5cd8f7','line-width':2.2,'line-opacity':0.9}});MAP.addLayer({id:'c-view',type:'line',source:'countries',filter:['==',['get','cc'],'--'],paint:{'line-color':'#5cd8f7','line-width':1.8,'line-opacity':0.85}});
  MAP.addSource('dlabels',{type:'geojson',data:dL});
  MAP.addLayer({id:'d-lab',type:'symbol',source:'dlabels',minzoom:10.3,layout:{'text-field':['step',['zoom'],['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']}],11.6,['format',['get','sv'],{'font-scale':1.2,'text-color':['get','col']},'\n',{},['get','name'],{'font-scale':0.82}]],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],10.3,12,15,15],'text-padding':1,'text-max-width':9,'symbol-sort-key':['*',-1,['get','v']]},paint:{'text-color':'#e3f4f9','text-halo-color':'#041b23','text-halo-width':1.6}});
  buildMarkers();
@@ -2122,10 +2145,15 @@ function contextAt(lng,lat,z){if(z>=9){for(const city of CITY_KEYS)for(const d o
  const inView=ALERTS.filter(a=>!a.noMap&&MAP.getBounds().contains([a.lon,a.lat]));
  return{type:'w',title:z<3?'World':'This area',sub:inView.length+' alert'+(inView.length===1?'':'s')+' in view',v:inView.length?Math.max(...inView.map(sA)):null}}
 function onMove(){try{onMove_()}catch(e){console.warn('onMove',e)}}
-function onMove_(){if(!MAP)return;const c=MAP.getCenter();CTX=contextAt(c.lng,c.lat,MAP.getZoom());const el=$('#ctxBtn');
- el.innerHTML=`<span class="t"><b>${esc(CTX.title)}</b><small>${esc(CTX.sub)}</small></span>${CTX.v!=null?`<span class="sc" style="background:${col(CTX.v)}">${f1(CTX.v)}</span>`:''}`;renderInView()}
+let CARD_KEY='';
+function ctxKey(c){return !c?'':c.type==='d'?'d:'+c.city+':'+c.key:c.type==='c'?'c:'+c.cc:'w'}
+function isYouCtx(c){const hi=hereInfo();if(!c)return true;if(c.type==='d')return hi.city===c.city&&hi.key===c.key;if(c.type==='c')return hi.key==null&&hi.cc===c.cc;return false}
+function viewOutline(){if(!MAPREADY)return;try{const c=CTX;MAP.setFilter('d-view',c&&c.type==='d'&&!isYouCtx(c)?['all',['==',['get','city'],c.city],['==',['get','key'],String(c.key)]]:['==',['get','fid'],-1]);MAP.setFilter('c-view',c&&c.type==='c'&&!isYouCtx(c)?['==',['get','cc'],c.cc]:['==',['get','cc'],'--'])}catch(e){}}
+function onMove_(){if(!MAP)return;const c=MAP.getCenter();CTX=contextAt(c.lng,c.lat,MAP.getZoom());const k=isYouCtx(CTX)?'you':ctxKey(CTX);viewOutline();if(k!==CARD_KEY){CARD_KEY=k;renderNow()}else renderInView()}
+function youPill(){const el=$('#ctxBtn');if(!el)return;const hi=hereInfo();const m=P.loc.mode;const icn=m==='gps'?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4 4 11l7 2 2 7 7-16z"/></svg>':m==='pin'?ico('pin'):ico('brief');
+ el.innerHTML=`<span class="yi ${m}">${icn}</span><span class="t"><b>You · ${esc(hi.title)}</b><small>${m==='gps'?'Live GPS':m==='pin'?'Pinned position':'Demo position'} · ${esc(winLabel(S.win))}</small></span>${hi.v!=null?`<span class="sc" style="background:${col(hi.v)}">${f1(hi.v)}</span>`:''}`}
 $('#legend').addEventListener('click',e=>{e.stopPropagation();$('#legend').classList.toggle('open')});
-$('#ctxBtn').addEventListener('click',()=>{if(!CTX)return;if(CTX.type==='d')openDistrict(CTX.city,CTX.key);else if(CTX.type==='c')openCountry(CTX.cc);else{setDetent(2)}});
+$('#ctxBtn').addEventListener('click',()=>{closeAll();flyTo(YOU.lon,YOU.lat,Math.max(MAP?MAP.getZoom():13,13.5))});
 function onMapClick(e){if(!MAPREADY)return;if(LP_SUPPRESS){LP_SUPPRESS=false;return}if(LP_MK){hideLP();return}const z=MAP.getZoom();
  if(z>=9){const f=MAP.queryRenderedFeatures(e.point,{layers:['d-fill']})[0];if(f){const p=f.properties;selectDistrict(p.fid);openDistrict(p.city,keyOf(p.city,p.key));return}}
  if(z<7&&S.cLayer){const f=MAP.queryRenderedFeatures(e.point,{layers:['c-fill']})[0];if(f){openCountry(f.properties.cc);return}}}
@@ -2168,16 +2196,30 @@ function alertBadge(){const n=relA().filter(a=>aState(a)!=='seen').length;const 
 function aRow(a){const s=sA(a);const rs=aState(a);const st=rs==='upd'?'<span class="pill upd">Updated</span>':a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'';
  return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${S.alertFilter==='places'&&S.tab==='alerts'?(()=>{const n=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).sort((x,y)=>x[1]-y[1])[0];return n?'Near '+esc(n[0].name)+' · ':''})():''}${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
 function fbox(a,label){const s=sA(a);return`<button class="fbox press" data-go="${a.id}"><div class="t"><i></i>${esc(label)}</div><div class="s" style="color:${col(s)}">${f1(s)}</div><div class="d">${esc(a.title)}</div></button>`}
-function renderNow(){const hi=hereInfo();const v=hi.v;const na=nearAlerts();
- const near=na.length?`${na.length} alert${na.length>1?'s':''} within 2 km`:'Nothing forecast within 2 km';
- const src=P.loc.mode==='gps'?'Live GPS':P.loc.mode==='pin'?'Pinned position':'Demo position';
- let h=`<div class="here" id="bhead">${v!=null?ring(v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('pin')}</div>`}<div><h3>${esc(hi.title)}</h3><p>${esc(src)} · ${v!=null?`${band(v)} · ${S.win==='now'?'stable for the next 24 h':esc(winLabel(S.win))+' forecast'}. `:'No Aware coverage here in the demo. '}${near}.</p></div></div>`;
- let tonBox='';if(hi.city){const top=Object.values(DIST(hi.city)).map(d=>({d,v:distScore(hi.city,d.key,'tonight','all')})).sort((a,b)=>b.v-a.v)[0];tonBox=`<button class="fbox press" data-gowin="tonight" data-ll="${top.d.ctr[0]},${top.d.ctr[1]},14"><div class="t"><i></i>Tonight</div><div class="s" style="color:${col(top.v)}">${f1(top.v)}</div><div class="d">${esc(top.d.name)}: ${esc(top.d.note)}</div></button>`}
- h+=`<div class="ci-slot" data-compact="1">${ciHtml(true)}</div><div class="sec">Forecast · next 10 days</div><div class="fcast">${tonBox}${fbox(alertById('paris-bastille'),'Today · Paris')}${fbox(alertById('paris-sat'),'Sat · Paris')}${fbox(alertById('ams-dam'),'Sun · Dam')}${fbox(alertById('paris-strike'),'Tue 1 Dec · Paris')}${fbox(alertById('gulf-strikes'),'Next 72 h · Gulf')}</div>`;
- h+=`<button class="brf-row press" data-brief><span class="brf-ic">${ico('spark')}</span><span><b>Daily briefing</b><small>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · your position, places and trips</small></span>${chevSvg}</button>`;
+function stripHtml(fc){const peak=fc.reduce((m,x)=>x[1]!=null&&x[1]>m[1]?x:m,['',-1]);return`<div class="tod t7 mini">${fc.map(([l,x])=>`<div><em>${x!=null?f1(x):'–'}</em><i style="height:${((x||0)/10*46+5).toFixed(0)}px;background:${x!=null?col(x):'var(--line)'}"></i>${l}</div>`).join('')}</div>`}
+function renderNow(){youPill();const youMode=isYouCtx(CTX);let h='';
+ if(youMode){const hi=hereInfo();const v=hi.v;const na=nearAlerts();const me={lon:YOU.lon,lat:YOU.lat};
+  const near=na.length?`${na.length} alert${na.length>1?'s':''} within 2 km`:'Nothing forecast within 2 km';const src=P.loc.mode==='gps'?'Live GPS':P.loc.mode==='pin'?'Pinned position':'Demo position';
+  const fc=WINDOWS.map(w=>[w.tick,placeAt(me,w.k).v]);const pk=fc.reduce((m,x)=>x[1]!=null&&x[1]>m[1]?x:m,['',-1]);
+  h=`<div class="here" id="bhead">${v!=null?ring(v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('pin')}</div>`}<div><small class="cmode">You · ${esc(src)}</small><h3>${esc(hi.title)}</h3><p>${v!=null?`${band(v)} · ${pk[1]>(v+0.2)?`peaks ${f1(pk[1])} ${esc(pk[0].toLowerCase())}`:'stable next 10 days'}. `:'No Aware coverage here in the demo. '}${near}.</p></div></div>`;
+  h+=`<div class="ci-slot" data-compact="1">${ciHtml(true)}</div>`;
+  if(v!=null)h+=`<div class="sec">Next 10 days</div><div class="card">${stripHtml(fc)}</div>`;
+  if(na.length)h+=`<div class="sec">Alerts within 2 km</div><div class="list">${na.sort((a,b)=>sA(b)-sA(a)).map(aRow).join('')}</div>`;
+  h+=`<button class="brf-row press" data-brief><span class="brf-ic">${ico('spark')}</span><span><b>Daily briefing</b><small>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · your position, places and trips</small></span>${chevSvg}</button>`;
+  const nt=allTrips().map(t=>[t,tripFrom(t)]).filter(x=>x[1]==null||x[1]>=0).sort((a,b)=>(a[1]??99)-(b[1]??99))[0];
+  if(nt){const[t,d]=nt;h+=`<button class="arow nexttrip" data-tab="trips" data-tripsel="${t.id}">${badge(t.score)}<div class="m"><b>Next trip: ${esc(t.title)}</b><span>${d!=null?(d<=0?'Now':d===1?'Tomorrow':'In '+d+' days')+' · ':''}${esc(t.dates)}</span></div>${chevSvg}</button>`}}
+ else{const c=CTX;const isD=c.type==='d',isC=c.type==='c';const D=isD?DIST(c.city)[c.key]:null;const C=isC?COUNTRIES.find(x=>x.cc===c.cc):null;
+  const fc=isD?WINDOWS.map(w=>[w.tick,distScore(c.city,c.key,w.k)]):null;const pk=fc?fc.reduce((m,x)=>x[1]>m[1]?x:m,['',-1]):null;
+  const verdict=c.v!=null?`${band(c.v)}${pk&&pk[1]>c.v+0.2?` · peaks ${f1(pk[1])} ${esc(pk[0].toLowerCase())}`:''}${isC?' · '+esc(cTop(C)):''}`:'';
+  h=`<div class="here" id="bhead">${c.v!=null?ring(c.v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('map')}</div>`}<div><small class="cmode view">Viewing${S.layer!=='all'?' · '+esc(LNAMES[S.layer]):''}</small><h3>${esc(isD?distLabel(D):c.title)}</h3><p>${isD?esc(cityName(c.city))+' · ':''}${verdict||esc(c.sub)}</p></div></div>`;
+  if(fc)h+=`<div class="sec">Next 10 days</div><div class="card">${stripHtml(fc)}</div>`;
+  if(isD){h+=ctxHtml({city:c.city,cc:(CITY_INFO[c.city]||{}).cc});h+=adviceHtml([...alertAdv(ALERTS.filter(a=>!a.noMap&&a.city===c.city&&a.win.includes(S.win)&&hav(D.ctr[0],D.ctr[1],a.lon,a.lat)<=2)),...cityAdv(c.city),...countryAdv((CITY_INFO[c.city]||{}).cc)],2)}
+  if(isC){h+=adviceHtml(countryAdv(c.cc),2)}
+  if(isD||isC)h+=`<div class="vbtns"><button class="btn sec press" ${isD?`data-dist="${c.city}:${c.key}"`:`data-country="${c.cc}"`}>Full ${isD?'area':'country'} report</button><button class="btn sec press" data-savectr>${ico('plus')}Save to Watchlist</button></div>`}
  h+=`<div class="sec"><span id="ivTitle">In view</span><a data-tab="alerts">All alerts</a></div><div class="list" id="inView"></div>`;
- h+=`<div class="sec">Upcoming trips<a data-tab="trips">Open</a></div><div class="list">${allTrips().map(t=>`<button class="arow" data-tab="trips" data-tripsel="${t.id}">${badge(t.score)}<div class="m"><b>${esc(t.title)} · ${esc(t.purpose)}</b><span>${esc(t.dates)}</span></div>${trendArrow(t.trend)}${chevSvg}</button>`).join('')}</div>`;
  $('#bbody').innerHTML=h;renderInView()}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-savectr]')||!MAP)return;const c=MAP.getCenter();const t=CTX&&CTX.type==='d'?distLabel(DIST(CTX.city)[CTX.key])+', '+cityName(CTX.city):CTX?CTX.title:'Place';
+ P.places.push({id:'p'+Date.now(),name:t,type:'other',lon:+c.lng.toFixed(5),lat:+c.lat.toFixed(5)});S.wTab='places';saveP();buildMarkers();renderTrips();notify({title:'Added to Watchlist',body:`${t} is now monitored.`,tag:'Aware'})});
 function renderInView(){const el=$('#inView');if(!el)return;let list;
  if(MAP&&MAPREADY){const b=MAP.getBounds();list=ALERTS.filter(a=>visibleOnMap(a)&&b.contains([a.lon,a.lat]))}else list=ALERTS.filter(a=>a.city==='AMS'||a.cc==='NL');
  list.sort((a,b)=>sA(b)-sA(a));$('#ivTitle').textContent=list.length?`In view · ${list.length}`:'In view';
@@ -2282,9 +2324,9 @@ function ctxHtml(o){let h='';
 const DIM_ADV={0:'Expect bag checks and armed patrols; stay alert in crowds and at landmarks',1:'Keep valuables out of sight and use registered taxis or ride-hail',2:'Avoid demonstrations and check transport before you travel',3:'Follow official travel advice and know your shelter and exit options',4:'Check vaccinations and carry essential medication',5:'Know the local warning system for storms, floods or earthquakes',6:'Use a clean phone and a VPN; assume communications may be monitored',7:'Be discreet: same-sex relations face legal or social risk'};
 function countryAdv(cc){const C=COUNTRIES.find(x=>x.cc===cc);if(!C)return[];return[0,3,2,1,6,4,5].concat(P.lgbtq?[7]:[]).filter(i=>C.s[i]>=(i===1?5.5:5)).map(i=>[DIM_ADV[i],C.name])}
 const alertAdv=as=>as.slice().sort((a,b)=>sA(b)-sA(a)).filter(a=>a.advice&&a.advice.length&&sA(a)>=3.5).map(a=>[a.advice[0],'Alert']);
-function adviceHtml(list){const seen=new Set();const L=list.filter(([t])=>{const k=String(t).toLowerCase().replace(/[^a-z]/g,'').slice(0,26);if(!k||seen.has(k))return false;seen.add(k);return true});if(!L.length)return'';{const firsts=[],rest=[],srcs=new Set();L.forEach(x=>{if(!srcs.has(x[1])&&firsts.length<4){srcs.add(x[1]);firsts.push(x)}else rest.push(x)});L.splice(0,L.length,...firsts,...rest);}
+function adviceHtml(list,max=4){const seen=new Set();const L=list.filter(([t])=>{const k=String(t).toLowerCase().replace(/[^a-z]/g,'').slice(0,26);if(!k||seen.has(k))return false;seen.add(k);return true});if(!L.length)return'';{const firsts=[],rest=[],srcs=new Set();L.forEach(x=>{if(!srcs.has(x[1])&&firsts.length<max){srcs.add(x[1]);firsts.push(x)}else rest.push(x)});L.splice(0,L.length,...firsts,...rest);}
  const li=([t,src])=>`<li>${esc(t)} <em class="srct">${esc(src)}</em></li>`;
- return`<div class="sec">What to do</div><div class="card"><ul class="ul adv">${L.slice(0,4).map(li).join('')}</ul>${L.length>4?`<details class="more"><summary>${L.length-4} more</summary><ul class="ul adv">${L.slice(4).map(li).join('')}</ul></details>`:''}</div>`}
+ return`<div class="sec">What to do</div><div class="card"><ul class="ul adv">${L.slice(0,max).map(li).join('')}</ul>${L.length>max?`<details class="more"><summary>${L.length-max} more</summary><ul class="ul adv">${L.slice(max).map(li).join('')}</ul></details>`:''}</div>`}
 const cityAdv=k=>((CITY_INFO[k]||{}).keys||[]).map(t=>[t,cityName(k)]);
 function openDistrict(city,key){const d=DIST(city)[key];const v=distScore(city,key);const c=distScore(city,key,S.win,'crime'),u=distScore(city,key,S.win,'unrest');
  const base=distScore(city,key,'now','crime');const tod=[['Morning',base-0.6],['Afternoon',base],['Evening',base+d.n*0.6],['Night',base+d.n+(P.solo?0.4:0)]].map(([l,x])=>[l,clamp(x,0,10)]);
@@ -2455,6 +2497,7 @@ ONB.addEventListener('change',e=>{if(e.target.id==='onat')P.nat=e.target.value})
 function finishOnb(){P.done=true;saveP();ONB.classList.remove('on');changed();setTimeout(()=>{setDetent(1);if(MAP)MAP.resize();notify({title:'Aware is watching your trips',body:`${allTrips().length} upcoming trip${allTrips().length===1?'':'s'} · 1 forecast update since yesterday.`,tag:'Aware'})},500)}
 
 /* ---------- your position: demo, live GPS or pinned by long-press ---------- */
+IC.clock='<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>';
 IC.plus='<path d="M12 5v14M5 12h14"/>';
 IC.trash='<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>';
 const DEMO_POS={lon:4.8730,lat:52.3380};
@@ -2605,8 +2648,10 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if
 let SL_DRAG=false;
 const tpct=j=>5+j*(90/(WINDOWS.length-1));
 function winEvents(k){return EVENTS.filter(e=>e.win===k).length+ALERTS.filter(a=>a.city&&a.win.length<WINDOWS.length&&a.win.includes(k)&&!EVENTS.some(e=>e.alert===a.id&&e.win===k)).length}
+let SL_OPEN=store.get('slOpen',false);
 function renderChips(){const el=$('#tchips');const i=Math.max(0,WINDOWS.findIndex(w=>w.k===S.win));const w=WINDOWS[i];
- if(!el.dataset.built){el.className='tslider glass';el.innerHTML=`<div class="tsl-top"><b id="tslLab"></b><span id="tslSub"></span><span class="tsl-fc" id="tslFc"></span></div><div class="tsl-track" id="tslTrack"><div class="tsl-rail"></div><div class="tsl-fill" id="tslFill"></div>${WINDOWS.map((x,j)=>`<span class="tk" data-j="${j}" style="left:${tpct(j)}%"><i></i><em>${x.tick}</em></span>`).join('')}<div class="tsl-thumb" id="tslThumb"></div></div>`;el.dataset.built=1;bindSlider()}
+ if(!el.dataset.built){el.className='tslider glass';el.classList.toggle('collapsed',!SL_OPEN);el.innerHTML=`<div class="tsl-top" id="tslTop"><span class="tsl-clk">${ico('clock')}</span><b id="tslLab"></b><span id="tslSub"></span><span class="tsl-fc" id="tslFc"></span><span class="tsl-chev">${chevSvg}</span></div><div class="tsl-track" id="tslTrack"><div class="tsl-rail"></div><div class="tsl-fill" id="tslFill"></div>${WINDOWS.map((x,j)=>`<span class="tk" data-j="${j}" style="left:${tpct(j)}%"><i></i><em>${x.tick}</em></span>`).join('')}<div class="tsl-thumb" id="tslThumb"></div></div>`;el.dataset.built=1;bindSlider();$('#tslTop').addEventListener('click',()=>{SL_OPEN=!SL_OPEN;el.classList.toggle('collapsed',!SL_OPEN);store.set('slOpen',SL_OPEN)})}
+ el.classList.toggle('fcwin',S.win!=='now');
  $('#tslLab').textContent=w.label;$('#tslSub').textContent=w.sub;const n=winEvents(w.k);$('#tslFc').textContent=n?`${n} forecast event${n>1?'s':''}`:'';
  $$('#tslTrack .tk').forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.toggle('fc',winEvents(WINDOWS[j].k)>0)});
  if(!SL_DRAG){$('#tslThumb').style.left=tpct(i)+'%';$('#tslFill').style.width=(tpct(i)-tpct(0))+'%'}}
