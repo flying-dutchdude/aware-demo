@@ -1528,6 +1528,61 @@ const V = 'Varies locally: save your embassy and hotel numbers';
   COUNTRIES.push({cc,mk:null,name,region,lon,lat,score,trend,s,fh,fhs,eiu:null,gpi,cpi,rb,lgbt,emer,sit,keys});ISO_EXTRA[cc]=iso});
 COUNTRIES.find(c=>c.cc==='GR').rb=68;
 
+/* v10: Dutch cities via PDOK / CBS Wijken en Buurten 2024 (runtime, CORS-enabled) */
+const PDOK_X = ['Buitenwater','Groot water','Botlek','Europoort','Maasvlakte','Rozenburg','Noordzeeweg','Strand en Duin','Dorp','Rijnpoort','Vondelingenplaat','Bosgebied'];
+Object.assign(CITY_REMOTE,{
+ UTR:[{pdok:'Utrecht',c:'buurten',t:0.00010}],
+ RTM:[{pdok:'Rotterdam',c:'buurten',t:0.00012}],
+ DHG:[{pdok:"'s-Gravenhage",c:'wijken',t:0.00012}],
+ AMF:[{pdok:'Amersfoort',c:'wijken',t:0.00012}],
+ LEI:[{pdok:'Leiden',c:'wijken',t:0.00008}],
+ EHV:[{pdok:'Eindhoven',c:'wijken',t:0.00012}]
+});
+['UTR','RTM','DHG','AMF','LEI','EHV'].forEach(k=>CITY_REMOTE_SRC[k]='CBS Wijken en Buurten 2024 via PDOK');
+Object.assign(CITY_DEF2,{UTR:[2.6,1.0,0.4,'Residential, low risk.'],RTM:[3.0,1.0,0.5,'Residential.'],DHG:[2.6,1.0,0.4,'Residential, low risk.'],AMF:[2.2,0.8,0.4,'Residential, low risk.'],LEI:[2.2,0.8,0.4,'Residential, low risk.'],EHV:[2.6,0.8,0.4,'Residential, low risk.']});
+Object.assign(CITY_UNIT,{UTR:'Neighbourhood',RTM:'Neighbourhood',DHG:'District',AMF:'District',LEI:'District',EHV:'District'});
+
+Object.assign(CITY_INFO,{
+ UTR:{name:'Utrecht', cc:'NL', lon:5.1150, lat:52.0907, z:11.8, sum:'Low risk overall. Pickpocketing and bike theft concentrate around Utrecht Centraal, Hoog Catharijne and the Jaarbeurs during events. Nightlife around the Neude and Janskerkhof is busy but generally calm. Kanaleneiland and parts of Overvecht have higher street crime than the rest of the city.', keys:['Watch bags in the station hall and Hoog Catharijne','Lock bikes in the guarded station garages','Expect crowds at the Jaarbeurs on event days']},
+ RTM:{name:'Rotterdam', cc:'NL', lon:4.4777, lat:51.9180, z:11.3, sum:'Moderate risk by Dutch standards. Visitor areas in the centre, Kop van Zuid and Kralingen are low risk. Parts of Rotterdam-Zuid, such as Tarwewijk, Carnisse and Hillesluis, see drug-related crime, including night-time explosive attacks on homes and businesses. Football days at De Kuip bring heavy policing.', keys:['Use the metro or water taxi between the centre and Kop van Zuid','Avoid the area around De Kuip on high-risk match days','Pickpocketing occurs around Rotterdam Centraal']},
+ DHG:{name:'The Hague', cc:'NL', lon:4.3007, lat:52.0705, z:11.6, sum:'Low risk for business visitors. The seat of government and international courts draws frequent demonstrations at the Malieveld and around the Binnenhof, and climate groups have repeatedly blocked the A12 nearby. Schilderswijk and Transvaalkwartier have higher street crime. Scheveningen and Duindorp can see unrest around New Year.', keys:['Check for demonstrations near the Malieveld before travelling to ministries','Allow extra time on days with A12 protests','Use Den Haag Centraal, not Hollands Spoor, late at night']},
+ AMF:{name:'Amersfoort', cc:'NL', lon:5.3878, lat:52.1561, z:12.0, sum:'Very low risk. Petty theft around the station and the historic centre is the main issue. No significant security concerns for visitors.', keys:['Normal precautions','Lock bikes at the station garage']},
+ LEI:{name:'Leiden', cc:'NL', lon:4.4900, lat:52.1580, z:12.6, sum:'Very low risk university city. Bike theft and occasional pickpocketing around Leiden Centraal are the main issues. Student nightlife in the Binnenstad is busy but calm.', keys:['Normal precautions','Lock bikes in the station garage']},
+ EHV:{name:'Eindhoven', cc:'NL', lon:5.4697, lat:51.4416, z:12.0, sum:'Low risk overall. Late-night violence clusters on Stratumseind, one of the busiest nightlife streets in the country, where the city uses extra cameras and wardens. Dutch Design Week and PSV match days bring crowds to the centre.', keys:['Leave Stratumseind before closing time on weekend nights','Expect crowds around the Philips Stadion on PSV match days']}
+});
+
+Object.assign(CITY_META,{
+ UTR:{'Hoog-Catharijne NS en Jaarbeurs':[4.2,1.6,0.6,'Utrecht Centraal, Hoog Catharijne and the Jaarbeurs: pickpocketing, bike theft and event crowds.'],'Neude':[3.4,1.4,0.8,'Nightlife: busy weekend nights, occasional fights.'],'Janskerkhof':[3.2,1.2,0.8,'Nightlife and student bars.'],'Domplein':[3.0,1.4,0.5,'Historic centre; tourist crowds.'],'Wijk C':[3.4,1.0,0.6,'Next to the station; some street dealing.'],'Kanaleneiland-Noord':[4.4,1.0,0.6,'Higher street crime and youth nuisance.'],'Kanaleneiland-Zuid':[4.2,1.0,0.6,'Higher street crime and youth nuisance.'],'Taag- en Rubicondreef en omgeving':[4.0,0.8,0.6,'Overvecht: higher crime than the city average.'],'Zamenhofdreef en omgeving':[3.8,0.8,0.6,'Overvecht: higher crime than the city average.'],'Ondiep':[3.4,0.8,0.5,'Residential.'],'Lombok-Oost':[3.2,0.8,0.5,'Busy shopping street, low risk.'],'Utrecht Science Park':[1.6,0.6,0.3,'University campus, very low risk.'],'Wilhelminapark en omgeving':[1.8,0.6,0.3,'Residential, very low risk.'],'Galgenwaard en omgeving':[2.8,1.6,0.5,'FC Utrecht stadium: crowds on match days.']},
+ RTM:{'Cs Kwartier':[4.0,1.4,0.6,'Rotterdam Centraal: pickpocketing and some nuisance late at night.'],'Stadsdriehoek':[3.6,1.6,0.7,'Centre and Markthal: busy, nightlife at weekends.'],'Cool':[3.8,1.6,0.8,'Witte de Withstraat and Coolsingel: nightlife, demonstrations at the city hall.'],'Oude Westen':[4.2,1.0,0.7,'Higher street crime and street dealing.'],'Tarwewijk':[5.4,1.2,0.8,'Drug-related crime and night-time explosive attacks on homes.'],'Carnisse':[5.0,1.0,0.8,'Drug-related crime and explosions at front doors.'],'Hillesluis':[5.0,1.2,0.8,'Drug-related crime; near De Kuip on match days.'],'Bloemhof':[4.8,1.0,0.8,'Drug-related crime.'],'Afrikaanderwijk':[4.6,1.0,0.7,'Higher street crime.'],'Feijenoord':[4.4,1.6,0.7,'Higher crime; De Kuip crowds on match days.'],'Spangen':[4.6,1.0,0.7,'Drug dealing and nuisance.'],'Kop van Zuid':[2.4,1.0,0.5,'Offices, hotels and the Erasmus Bridge; low risk.'],'Kop van Zuid - Entrepot':[2.6,1.0,0.5,'Residential and dining; low risk.'],'Katendrecht':[3.0,0.8,0.6,'Restaurants and nightlife; low risk.'],'Kralingen West':[2.8,0.8,0.5,'Student area, low risk.'],'Hillegersberg Noord':[1.8,0.6,0.3,'Residential, very low risk.'],'Zuidplein':[4.2,1.0,0.6,'Shopping centre and Ahoy: pickpocketing and youth nuisance.']},
+ DHG:{'Centrum':[3.8,3.4,0.7,'Binnenhof, ministries and Malieveld side: frequent demonstrations, busy nightlife at the Plein.'],'Haagse Bos':[2.8,3.8,0.5,'Malieveld: national demonstrations and A12 climate blockades.'],'Stationsbuurt':[4.2,1.2,0.7,'Hollands Spoor: street dealing and robberies late at night.'],'Schildersbuurt':[5.2,1.2,0.8,'Schilderswijk: higher street crime, occasional riots.'],'Transvaalkwartier':[4.6,1.0,0.8,'Higher street crime.'],'Moerwijk':[4.4,1.0,0.7,'Higher street crime.'],'Laakkwartier en Spoorwijk':[4.2,1.0,0.7,'Higher street crime.'],'Scheveningen':[3.4,1.8,0.7,'Beach resort and nightlife; unrest around New Year.'],'Duindorp':[3.2,2.0,0.6,'Unrest around the New Year bonfire.'],'Zorgvliet':[1.6,1.4,0.3,'Embassies and the Peace Palace: heavy security, low crime.'],'Benoordenhout':[1.6,0.8,0.3,'Residential, very low risk.'],'Willemspark':[2.0,1.2,0.4,'Embassies; low risk.'],'Bezuidenhout':[2.6,1.0,0.4,'Next to Den Haag Centraal; offices.']},
+ AMF:{'Stadskern':[2.8,0.8,0.5,'Historic centre: occasional petty theft and weekend nightlife.'],'Soesterkwartier':[2.8,0.8,0.5,'Next to the station.'],'Kruiskamp':[3.2,0.8,0.5,'Somewhat higher nuisance than the city average.']},
+ LEI:{'Stationsdistrict':[2.8,0.8,0.5,'Leiden Centraal: bike theft and petty theft.'],'Binnenstad-Noord':[2.6,1.0,0.6,'Student nightlife.'],'Binnenstad-Zuid':[2.6,1.0,0.6,'Historic centre and university.']},
+ EHV:{'Centrum':[4.0,1.4,1.0,'Stratumseind: late-night violence on weekend nights; station area petty theft.'],'Oud-Woensel':[3.6,0.8,0.6,'Higher nuisance and some street dealing.'],'Oud-Strijp':[2.6,0.8,0.5,'Strijp-S: creative district, events.'],'Oud-Stratum':[2.4,0.8,0.5,'Residential; Philips Stadion crowds on PSV match days.'],'Meerhoven':[1.8,0.6,0.3,'Residential, near the airport.']}
+});
+
+ALERTS.push(
+ {id:'utr-station', city:'UTR', cc:'NL', title:'Pickpocketing and bike theft around Utrecht Centraal', cat:'crime', place:'Utrecht Centraal and Hoog Catharijne', lon:5.1105, lat:52.0894, win:['now','tonight','d1','d2','d3','d5','d10'], score:3.4, trend:'flat', conf:82, status:'Ongoing', when:'Daily · peaks at rush hour', upd:'today', tags:[],
+  summary:'The busiest station in the Netherlands sees steady pickpocketing in the station hall, Hoog Catharijne and on crowded platforms, plus bike theft from unguarded racks. Risk rises when the Jaarbeurs hosts large events.',
+  drivers:['Very high footfall','Jaarbeurs event calendar','Large numbers of parked bikes'],
+  advice:['Keep phones and wallets out of back pockets','Use the guarded station bike garages'],
+  sources:'Politie.nl open data · Manukai pattern model'},
+ {id:'rtm-zuid', city:'RTM', cc:'NL', title:'Night-time explosive attacks in Rotterdam-Zuid', cat:'crime', place:'Tarwewijk · Carnisse · Hillesluis, Rotterdam', lon:4.4900, lat:51.8960, win:['now','tonight','d1','d2','d3','d5','d10'], score:3.8, trend:'flat', conf:74, status:'Ongoing', when:'Mostly between 01:00 and 05:00', upd:'today', tags:[],
+  summary:'Rotterdam records more explosive attacks on homes and businesses than any other Dutch city, mostly at night and linked to criminal disputes and extortion. Bystanders are rarely hurt, but blasts damage shopfronts and cars. The risk to visitors is low outside residential streets in the south.',
+  drivers:['Criminal disputes and extortion','Easy access to heavy fireworks','Concentration in a few neighbourhoods'],
+  advice:['Book hotels in the centre or Kop van Zuid','Avoid lingering in residential streets of Rotterdam-Zuid at night'],
+  sources:'Politie.nl · Dutch media · Manukai pattern model'},
+ {id:'dhg-a12', city:'DHG', cc:'NL', title:'Possible climate blockade of the A12 at the Malieveld', cat:'unrest', place:'A12 and Malieveld, The Hague', lon:4.3170, lat:52.0840, win:['d5','d10'], score:3.6, trend:'flat', conf:55, status:'Forecast', when:'Weekends · called at short notice', upd:'today', tags:[],
+  summary:'Climate activists have repeatedly blocked the A12 motorway where it enters The Hague next to the Malieveld, leading to mass detentions and road closures around the ministries and Den Haag Centraal. Protests are usually peaceful but disrupt traffic for hours.',
+  drivers:['Recurring protest pattern','Calls on activist channels','Seat of government next to the motorway'],
+  advice:['Travel to ministries by train to Den Haag Centraal','Allow extra time by road on protest days'],
+  sources:'Dutch media · Manukai pattern model'},
+ {id:'ehv-stratumseind', city:'EHV', cc:'NL', title:'Late-night violence on Stratumseind', cat:'crime', place:'Stratumseind, Eindhoven', lon:5.4840, lat:51.4370, win:['tonight','d5','d10'], score:3.5, trend:'flat', conf:70, status:'Ongoing', when:'Thu to Sat · 00:00 to 04:00', upd:'today', tags:[],
+  summary:'Stratumseind is one of the busiest nightlife streets in the Netherlands. Fights and assaults cluster after midnight at weekends, despite extra cameras, wardens and lighting experiments by the city.',
+  drivers:['Dense concentration of bars','Alcohol and late closing times','Weekend crowds from the region'],
+  advice:['Leave before closing time','Use taxis from the Catharinaplein rank'],
+  sources:'Gemeente Eindhoven · Manukai pattern model'}
+);
+
 const GEO_PARIS=`1|444,238|411,194 421,204 501,233 488,269 476,289 448,263 417,252 383,235 399,202 399,197 411,194
 2|469,204|503,227 501,233 484,227 421,204 411,194 458,181 514,197 503,227
 3|537,236|552,208 564,235 570,279 544,270 525,253 498,241 514,197 552,208
@@ -2284,7 +2339,7 @@ Object.assign(BOUNDS,CITY_REMOTE_SRC);
 function polyArea(r){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)}
 const tcase=s=>s.toLowerCase().replace(/--/g,' – ').replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bMlk\b/g,'MLK').replace(/\bLbj\b/g,'LBJ').replace(/\bUt\b/g,'UT').replace(/\bOf\b/g,'of');
 async function fetchCity(k){const ck='geo3.'+k;let rows=store.get(ck,null);
- if(!rows){rows=[];for(const s of CITY_REMOTE[k]){if(s.osm){rows.push(...await fetchOSM(s.osm));continue}
+ if(!rows){rows=[];for(const s of CITY_REMOTE[k]){if(s.osm){rows.push(...await fetchOSM(s.osm));continue}if(s.pdok){rows.push(...await fetchPDOK(s));continue}
    const url=`${s.u}/query?where=${encodeURIComponent(s.w||'1=1')}${s.g?`&geometry=${s.g}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects`:''}&outFields=${s.f}&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=${s.o}&f=json`;
    const j=await fetch(url).then(r=>r.json());const by={};
    for(const f of j.features||[]){let n=(f.attributes[s.f]||'').trim();if(!n||!f.geometry)continue;if(s.tc)n=tcase(n);if(s.nf)n=n.replace(/\s+(Ext|Extension)\s*\d+.*$/i,'').replace(/\s+SP\d*$/,'').trim();const r=f.geometry.rings.filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(r&&(!by[n]||polyArea(r)>polyArea(by[n])))by[n]=r}
@@ -2294,6 +2349,15 @@ async function fetchCity(k){const ck='geo3.'+k;let rows=store.get(ck,null);
  rows.forEach(([name,ring])=>{const m=CITY_META[k][name]||CITY_DEF2[k];D[name]={def:!CITY_META[k][name],key:name,city:k,code:name,name,full:name,c:m[0],u:m[1],n:m[2],note:m[3],ring,ctr:ringCtr(ring)}});
  CD[k]=D;if(!CITY_KEYS.includes(k))CITY_KEYS.push(k);const I=CITY_INFO[k];if(!CITIES.some(c=>c.k===k))CITIES.push({k,name:I.name,lon:I.lon,lat:I.lat});
  refreshOverlays();renderCountries();renderNow()}
+function dpSimp(pts,tol){if(pts.length<5)return pts;const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];
+ while(st.length){const[i,j]=st.pop();const[ax,ay]=pts[i],[bx,by]=pts[j];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let md=-1,mi=-1;
+  for(let k=i+1;k<j;k++){const[px,py]=pts[k];let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));const ex=ax+t*dx-px,ey=ay+t*dy-py,d=ex*ex+ey*ey;if(d>md){md=d;mi=k}}
+  if(md>tol*tol){keep[mi]=1;st.push([i,mi],[mi,j])}}return pts.filter((_,k)=>keep[k])}
+async function fetchPDOK(s){const j=await fetch(`https://api.pdok.nl/cbs/wijken-en-buurten-2024/ogc/v1/collections/${s.c}/items?f=json&limit=1000&gemeentenaam=${encodeURIComponent(s.pdok)}`).then(r=>r.json());const out=[];
+ for(const f of j.features||[]){const pr=f.properties||{};if(pr.water==='JA'||!f.geometry)continue;let n=(s.c==='wijken'?pr.wijknaam:pr.buurtnaam)||'';n=n.replace(/^Wijk \d+\s+/,'').trim();if(!n||PDOK_X.includes(n))continue;
+  const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;const r=polys.map(p=>p[0]).filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(!r)continue;
+  const sr=dpSimp(r,s.t||0.0001);if(sr.length<4)continue;out.push([n,sr.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])}
+ return out}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function fetchOSM(list){const items=list.split(';').map(x=>x.split('|'));const out=[];
  for(let i=0;i<items.length;i+=40){const ch=items.slice(i,i+40);if(i)await sleep(1100);
