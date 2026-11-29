@@ -2184,14 +2184,36 @@ const chevSvg=`<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentC
 /* ---------- profile + personalisation ---------- */
 const ROLES={business:['Business traveller','Meetings, offices, hotels','brief'],aircrew:['Aircrew','Layovers, airports, crew hotels','plane'],field:['Field engineer','Sites, ports, remote locations','wrench'],security:['Security & defence','Sensitive sectors and facilities','shield']};
 const NATS={NL:'Netherlands',US:'United States',GB:'United Kingdom',DE:'Germany',FR:'France'};
-const DEFP={role:'business',nat:'NL',lgbtq:false,solo:false,gender:'na',exp:'some',vip:false,drive:false,thr:4,done:false};
+const DEFP={role:'business',nat:'NL',lgbtq:false,solo:false,gender:'na',exp:'some',drive:false,sector:'other',hq:'nl',level:'staff',thr:4,done:false};
+const SECTORS={other:'Other / not listed',defence:'Defence & dual-use',semis:'Semiconductors & deep tech',energy:'Energy & critical infrastructure',mining:'Mining & resources',finance:'Financial services',pharma:'Pharma & biotech',gov:'Government & diplomacy',media:'Media & NGOs',aviation:'Aviation & transport'};
+const HQS={nl:'Netherlands',eu:'Other EU country',uk:'United Kingdom',us:'United States',il:'Israel',cn:'China',gulf:'Gulf states',other:'Elsewhere'};
+const R_ADV=['CN','HK','RU','BY','IR','KP','VE','CU','NI'],R_EAST=['EE','LV','LT','PL','FI','MD','RO','UA','GE'],R_MENA=['AE','QA','SA','BH','KW','OM','JO','LB','IQ','EG','TR','YE','SY','LY','TN','DZ','MA','PK','AF'],
+ R_KID=['NG','MX','CO','VE','HT','ML','NE','BF','LY','SO','CD','CM','PH','PK','AF','IQ','YE','SD','SS','HN','GT','EC','MZ'],R_EUW=['NL','DE','GB','FR','BE','DK','SE','NO','CH','AT','IE','ES','IT'];
+const _EM={};
+function empMods(cc){const key=cc+'|'+P.sector+'|'+P.hq+'|'+P.level;if(_EM[key])return _EM[key];const m={0:[],1:[],2:[],3:[],6:[]};if(!cc)return m;
+ const C=COUNTRIES.find(x=>x.cc===cc);const cn=C?C.name:cc;const s=P.sector,h=P.hq,sn=SECTORS[s];const west=['nl','eu','uk','us','il'].includes(h);
+ if(R_ADV.includes(cc)){if(s==='semis'||s==='defence')m[6].push([`${sn}: espionage and device risk in ${cn}`,1.0]);else if(s==='gov')m[6].push([`Government role: intelligence targeting in ${cn}`,1.2]);else if(['pharma','finance','energy','aviation'].includes(s))m[6].push([`${sn}: espionage risk in ${cn}`,0.6]);else if(s==='media')m[6].push([`Media or NGO: surveillance and detention risk in ${cn}`,0.9]);
+  if(west&&s!=='other')m[1].push([`${HQS[h]} employer: exit-ban and detention risk in ${cn}`,0.3])}
+ if(R_EAST.includes(cc)&&s==='defence')m[6].push([`Defence employer: sabotage campaigns in ${cn}`,0.8]);
+ if(R_MENA.includes(cc)){if(h==='us'){m[2].push([`US employer: protests and boycotts in ${cn}`,0.6]);m[0].push([`US employer: symbolic target in ${cn}`,0.4])}if(h==='il'){m[2].push([`Israeli employer: targeting risk in ${cn}`,0.9]);m[0].push([`Israeli employer: symbolic target in ${cn}`,1.0])}if(s==='gov')m[0].push([`Government role: targeting risk in ${cn}`,0.5]);if(s==='media')m[2].push([`Media or NGO: restrictions in ${cn}`,0.4])}
+ if(R_KID.includes(cc)&&(s==='energy'||s==='mining'))m[1].push([`${sn}: kidnap and extortion risk in ${cn}`,0.8]);
+ if(R_EUW.includes(cc)&&s==='energy')m[2].push([`Energy employer: activist actions in ${cn}`,0.4]);
+ const lm={staff:1,manager:1.1,exec:1.3,ceo:1.6}[P.level]||1;[1,6].forEach(d=>m[d].forEach(x=>x[1]*=lm));
+ if((P.level==='exec'||P.level==='ceo')&&(R_KID.includes(cc)||(C&&C.s[1]>=5.5)))m[1].push([`${P.level==='ceo'?'CEO or board member':'Director'}: kidnap and targeted crime in ${cn}`,P.level==='ceo'?0.6:0.3]);
+ Object.keys(m).forEach(d=>{let t=0;m[d]=m[d].map(([l,v])=>{const vv=Math.max(0,Math.min(v,1.5-t));t+=vv;return[l,Math.round(vv*10)/10]}).filter(x=>x[1]>=0.1)});return _EM[key]=m}
+const empSum=(cc,d)=>(empMods(cc)[d]||[]).reduce((t,x)=>t+x[1],0);
+const CATDIM={terror:0,crime:1,unrest:2,conflict:3,maritime:3,hybrid:6,cyber:6,aviation:6};
 const PF={gender:['Gender',[['f','Female'],['m','Male'],['na','Prefer not to say']],'Women face more harassment and sexual violence, especially at night; men are more often victims of street violence.'],
+ level:['Role level',[['staff','Staff'],['manager','Manager'],['exec','Director'],['ceo','CEO / board']],'Seniority raises the risk of being targeted because of your employer.'],
  exp:['Experience and training',[['new','First visit'],['some','Some experience'],['pro','Experienced or trained']],'Self-defence or hostile-environment training counts. Changes petty-crime weighting and advice; never lowers terror, unrest or conflict risk.']};
 const pfHtml=k=>{const[t,opts,sub]=PF[k];return`<div class="tog pf" style="display:block"><div><b>${t}</b><span>${sub}</span></div><div class="chips pfc">${opts.map(([v,l])=>`<button class="chip${P[k]===v?' on':''}" data-pf="${k}" data-v="${v}">${l}</button>`).join('')}</div></div>`};
-const PF_TOG=[['vip','High-profile role','Senior executive, public figure or visibly wealthy: kidnap and targeting risk'],['drive','Driving yourself','Self-drive or rental car instead of a driver or taxi: carjacking and road risk']];
+const PF_TOG=[['drive','Driving yourself','Self-drive or rental car instead of a driver or taxi: carjacking and road risk']];
+const empHtml=pre=>`<div class="selrow" style="border:0"><div><b>Sector</b></div><select id="${pre}sec">${Object.entries(SECTORS).map(([k,v])=>`<option value="${k}"${P.sector===k?' selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="selrow"><div><b>Headquarters</b></div><select id="${pre}hq">${Object.entries(HQS).map(([k,v])=>`<option value="${k}"${P.hq===k?' selected':''}>${v}</option>`).join('')}</select></div>${pfHtml('level')}
+ <p class="src" style="margin:4px 0 8px">Who you work for changes who might target you: espionage against high-IP firms, protests against some nationalities of employer, kidnap risk for energy and mining staff. In the business version your organisation sets this centrally.</p>`;
 const pfTogHtml=()=>PF_TOG.map(([k,t,sub])=>`<div class="tog"><div><b>${t}</b><span>${sub}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('');
 function pfClick(e,root){const b=e.target.closest('[data-pf]');if(!b)return false;P[b.dataset.pf]=b.dataset.v;$$(`[data-pf="${b.dataset.pf}"]`,root).forEach(x=>x.classList.toggle('on',x===b));return true}
-let P=Object.assign({},DEFP,store.get('profile',{}));
+let P=Object.assign({},DEFP,store.get('profile',{}));if(P.vip&&P.level==='staff')P.level='exec';delete P.vip;
 const saveP=()=>store.set('profile',P);
 function adjA(a){const adj=[];
  if(P.nat==='US'&&a.tags.includes('us'))adj.push(['US citizen: US interests targeted',0.5]);
@@ -2203,7 +2225,7 @@ function adjA(a){const adj=[];
  if(P.gender==='m'&&a.tags.includes('night')&&a.cat==='crime')adj.push(['Men: street violence at night',0.2]);
  if(P.exp==='new'&&a.cat==='crime')adj.push(['First visit: scams and petty theft',0.2]);
  if(P.exp==='pro'&&a.cat==='crime')adj.push(['Experienced or trained',-0.2]);
- if(P.vip&&(a.cat==='terror'||a.cat==='crime'||a.cat==='conflict'))adj.push(['High-profile: targeting risk',0.3]);
+ {const cc=a.cc||(a.city&&CITY_INFO[a.city]?CITY_INFO[a.city].cc:null);const d=CATDIM[a.cat];if(cc&&d!=null)empMods(cc)[d].forEach(x=>adj.push(x))}
  if(P.drive&&/hijack|carjack|road|traffic|blockade/i.test(a.title+' '+(a.summary||'')))adj.push(['Driving yourself',0.3]);
  return{s:clamp(a.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sA=a=>adjA(a).s;
@@ -2216,7 +2238,7 @@ function adjC(c){const adj=[];
  if(P.gender==='m'&&c.s[1]>=6)adj.push(['Men: street violence',0.1]);
  if(P.exp==='new'){const d=Math.min(0.3,c.s[1]*0.04);if(d>=0.1)adj.push(['First visit: scams and petty theft',d])}
  if(P.exp==='pro'){const d=Math.min(0.3,c.s[1]*0.03);if(d>=0.1)adj.push(['Experienced or trained',-d])}
- if(P.vip&&c.s[1]>=5.5)adj.push(['High-profile: kidnap and targeted crime',Math.min(0.6,(c.s[1]-5)*0.15)]);
+ {const em=empMods(c.cc);[6,0,2,1].forEach(d=>em[d].forEach(([l,v])=>{const vv=Math.round(v*0.6*10)/10;if(vv>=0.1)adj.push([l,vv])}))}
  if(P.drive&&c.s[1]>=6)adj.push(['Driving yourself: carjacking and road risk',0.2]);
  return{s:clamp(c.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sC=c=>adjC(c).s;
@@ -2255,11 +2277,11 @@ const LNAMES={all:'All risks',crime:'Crime',unrest:'Civil unrest',terror:'Terror
 const LNOTE={terror:'Country threat level, raised in crowded and iconic areas and near terror alerts.',conflict:'Country conflict level, raised near strikes and military activity.',hybrid:'Country surveillance and sabotage risk, raised near sabotage, cyber and GNSS alerts.'};
 const markerVisible=a=>visibleOnMap(a)&&(S.layer==='all'||(LCATS[S.layer]||[]).includes(a.cat));
 const _ccC={};function cOf(city){const cc=(CITY_INFO[city]||{}).cc;return _ccC[cc]||(_ccC[cc]=COUNTRIES.find(x=>x.cc===cc))}
-function layerScore(city,D,win,layer){const C=cOf(city);let v=C?C.s[LDIM[layer]]:0;if(layer==='terror')v+=(D.u-1.4)*0.35;
+function layerScore(city,D,win,layer){const C=cOf(city);let v=C?C.s[LDIM[layer]]+empSum(C.cc,LDIM[layer]):0;if(layer==='terror')v+=(D.u-1.4)*0.35;
  ALERTS.forEach(a=>{if(!LCATS[layer].includes(a.cat)||(a.city&&!a.win.includes(win)))return;const near=a.city?hav(D.ctr[0],D.ctr[1],a.lon,a.lat)<=3:(a.cc===(C&&C.cc));if(near)v=Math.max(v,sA(a)*(a.city?0.9:0.8))});return clamp(v,0,10)}
 function distScore(city,key,win=S.win,layer=S.layer){const D=DIST(city)[key];if(layer==='terror'||layer==='conflict'||layer==='hybrid')return layerScore(city,D,win,layer);
  let c=D.c+(win==='tonight'?D.n:(win==='d2'||win==='d3'||win==='d10')?D.n*.35:0)+(P.solo&&win==='tonight'?0.4:0)+(P.gender==='f'?(win==='tonight'?0.2+D.n*0.3:0.1):0)+(P.gender==='m'&&win==='tonight'?D.n*0.1:0)+(P.exp==='new'?0.2:P.exp==='pro'?-0.2:0);
- let u=D.u;EVENTS.forEach(e=>{if(e.city===city&&e.win===win&&e.d[key]!=null)u=Math.max(u,e.d[key])});
+ let u=D.u;EVENTS.forEach(e=>{if(e.city===city&&e.win===win&&e.d[key]!=null)u=Math.max(u,e.d[key])});{const cc=(CITY_INFO[city]||{}).cc;if(cc&&(P.sector!=='other'||P.level!=='staff')){c+=empSum(cc,1);u+=empSum(cc,2)}}
  c=clamp(c,0,10);u=clamp(u,0,10);if(layer==='crime')return c;if(layer==='unrest')return u;let x=Math.max(c,u);ALERTS.forEach(a=>{if(a.citywide&&a.city===city&&a.win.includes(win))x=Math.max(x,sA(a)*0.9)});return x}
 const winLabel=k=>WINDOWS.find(w=>w.k===k).label;
 const alertById=id=>ALERTS.find(a=>a.id===id);
@@ -2610,12 +2632,13 @@ function profileHtml(){return`<div class="hero"><div class="circle glass" style=
  <div class="selrow"><div><b>Nationality</b></div><select id="pnat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="tog"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes in country scores</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
  <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div>
- ${pfHtml('gender')}${pfHtml('exp')}${pfTogHtml()}
- <div class="tog" style="display:block"><div style="display:flex;justify-content:space-between"><b>Alert threshold</b><b id="thrv">${f1(P.thr)}</b></div><span style="color:var(--ink3);font-size:12.5px">Only alerts at or above this RiskScore reach “For you”</span><input type="range" class="range" id="pthr" min="2" max="7" step="0.5" value="${P.thr}"></div></div>
+ ${pfHtml('gender')}${pfHtml('exp')}${pfTogHtml()}</div><div class="sec">Employer</div><div class="card">${empHtml('p')}</div><div class="sec">Alerts</div><div class="card">
+ <div class="tog" style="display:block;border:0"><div style="display:flex;justify-content:space-between"><b>Alert threshold</b><b id="thrv">${f1(P.thr)}</b></div><span style="color:var(--ink3);font-size:12.5px">Only alerts at or above this RiskScore reach “For you”</span><input type="range" class="range" id="pthr" min="2" max="7" step="0.5" value="${P.thr}"></div></div>
  <div class="priv">${ico('lock')}<span>Stored on this device only. Used to rank relevance for you, never to profile you. EU-hosted in production.</span></div>`}
 function bindProfile(sh){sh.addEventListener('click',e=>{if(pfClick(e,sh)){changed();return}const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',sh).forEach(x=>x.classList.toggle('on',x===r));changed()}
   const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw]);changed()}});
  const n=$('#pnat',sh);if(n)n.addEventListener('change',()=>{P.nat=n.value;changed()});
+ const ps=$('#psec',sh);if(ps)ps.addEventListener('change',()=>{P.sector=ps.value;changed()});const ph=$('#phq',sh);if(ph)ph.addEventListener('change',()=>{P.hq=ph.value;changed()});
  const t=$('#pthr',sh);if(t)t.addEventListener('input',()=>{P.thr=+t.value;$('#thrv',sh).textContent=f1(P.thr);changed()})}
 function changed(){saveP();refreshOverlays();renderNow();renderAlerts();renderCountries();renderTrips()}
 $$('.avatarBtn').forEach(b=>b.addEventListener('click',()=>openSheet('Profile',profileHtml(),bindProfile)));
@@ -2675,16 +2698,17 @@ function showOnb(step){ONB.classList.add('on');
   <div class="selrow"><div><b>Nationality</b></div><select id="onat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
   ${pfHtml('gender')}${pfHtml('exp')}</div>
   <div class="priv">${ico('lock')}<span>Stored on this device only. Every field is optional. Used to rank relevance for you, never to profile you.</span></div><div class="grow"></div><button class="btn pri press" data-on="3">Continue</button></div>
- <div class="st${step===3?' on':''}"><h1>How you move</h1><p class="lead">These change which risks Aware weighs more heavily for you. Switch on only what applies.</p><div class="card">
+ <div class="st${step===3?' on':''}"><h1>Who you work for</h1><p class="lead">Some people are targeted because of their employer. This adjusts espionage, protest and kidnap risk for where you travel.</p><div class="card">${empHtml('o')}</div><div class="priv">${ico('lock')}<span>Only the sector and headquarters, never the company name. Stored on this device.</span></div><div class="grow"></div><button class="btn pri press" data-on="4">Continue</button></div>
+ <div class="st${step===4?' on':''}"><h1>How you move</h1><p class="lead">These change which risks Aware weighs more heavily for you. Switch on only what applies.</p><div class="card">
   <div class="tog" style="border:0"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
   <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div>${pfTogHtml()}</div>
   <div class="priv">${ico('lock')}<span>You can change all of this later in your profile.</span></div><div class="grow"></div><button class="btn pri press" data-on="done">Start Aware</button></div>
- <div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
+ <div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
  $('#oskip').addEventListener('click',finishOnb)}
 ONB.addEventListener('click',e=>{const n=e.target.closest('[data-on]');if(n){if(n.dataset.on==='done')finishOnb();else showOnb(+n.dataset.on);return}if(pfClick(e,ONB))return;
  const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',ONB).forEach(x=>x.classList.toggle('on',x===r))}
  const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw])}});
-ONB.addEventListener('change',e=>{if(e.target.id==='onat')P.nat=e.target.value});
+ONB.addEventListener('change',e=>{if(e.target.id==='onat')P.nat=e.target.value;if(e.target.id==='osec')P.sector=e.target.value;if(e.target.id==='ohq')P.hq=e.target.value});
 function finishOnb(){P.done=true;saveP();ONB.classList.remove('on');changed();setTimeout(()=>{setDetent(1);if(MAP)MAP.resize();notify({title:'Aware is watching your trips',body:`${allTrips().length} upcoming trip${allTrips().length===1?'':'s'} · 1 forecast update since yesterday.`,tag:'Aware'})},500)}
 
 /* ---------- your position: demo, live GPS or pinned by long-press ---------- */
@@ -2956,7 +2980,7 @@ function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
    notify({title:'Place saved',body:`${n} is now on your watch list.`,tag:'Aware'})});setTimeout(()=>$('#plname',sh).focus(),350)})}
 function placeAt(p,w){const i=infoAt(p.lon,p.lat);const area=i.key!=null?distScore(i.city,i.key,w):i.v;const na=ALERTS.filter(a=>!a.noMap&&(!a.city||a.win.includes(w))&&hav(p.lon,p.lat,a.lon,a.lat)<=2);const top=na.reduce((m,a)=>Math.max(m,sA(a)),0);
  return{area,top,na,v:area!=null?Math.max(area,top*0.9):top||null}}
-function persNote(){const f=[];if(P.gender==='f')f.push('women travellers');if(P.gender==='m')f.push('men at night');if(P.solo)f.push('solo or late-night movement');if(P.exp==='new')f.push('first visit');if(P.exp==='pro')f.push('experienced or trained');return f}
+function persNote(){const f=[];if(P.gender==='f')f.push('women travellers');if(P.gender==='m')f.push('men at night');if(P.solo)f.push('solo or late-night movement');if(P.exp==='new')f.push('first visit');if(P.exp==='pro')f.push('experienced or trained');if(P.sector!=='other')f.push(SECTORS[P.sector].toLowerCase()+' employer');if(P.level!=='staff')f.push(P.level==='ceo'?'CEO / board role':P.level==='exec'?'director role':'manager role');return f}
 function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;openPlaceObj(p,false)}
 function openPlaceObj(p,temp){const s=placeScore(p);const i=s.i;const now=placeAt(p,S.win);
  const D=i.key!=null?DIST(i.city)[i.key]:null;const cr=D?distScore(i.city,i.key,S.win,'crime'):null,un=D?distScore(i.city,i.key,S.win,'unrest'):null;
