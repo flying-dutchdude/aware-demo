@@ -749,6 +749,10 @@ html.deck .aacts button{border-radius:8px}
 .bigrisk .br{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bigrisk .br b{display:inline;font-size:14px}.bigrisk small{display:block;color:var(--ink3);font-size:12.5px;margin-top:1px}
 .arow .m .ptag{display:inline-block;align-self:flex-start;margin-top:4px;font-style:normal}
 .arow .m{min-width:0}
+:is(.vbtns,.rp-dbtns,.chatin,.sgdates)>.btn{margin:0!important}
+.btn+.tog{margin-top:8px}.tog+.btn,.tog+.vbtns{margin-top:14px}
+.trip .tin{padding-bottom:2px}
+html,body{overscroll-behavior:none}
 
 </style>
 </head>
@@ -2442,7 +2446,10 @@ const alertById=id=>ALERTS.find(a=>a.id===id);
 const visibleOnMap=a=>!a.noMap&&(!a.city||a.win.includes(S.win));
 
 /* ---------- frame ---------- */
-function standaloneFix(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;const h=Math.max(innerHeight,(screen.width<screen.height?screen.height:screen.width)>innerHeight&&innerWidth<screen.width+1?(innerWidth<innerHeight?screen.height:screen.width):innerHeight);document.documentElement.classList.add('standalone');document.documentElement.style.setProperty('--appH',h+'px')}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const dirUrl=(la,lo)=>IOS?`https://maps.apple.com/?daddr=${la},${lo}`:`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;
+const locUrl=(la,lo)=>IOS?`https://maps.apple.com/?ll=${la},${lo}&q=My%20location`:`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+function standaloneFix(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa||!IOS)return;const h=Math.max(innerHeight,(screen.width<screen.height?screen.height:screen.width)>innerHeight&&innerWidth<screen.width+1?(innerWidth<innerHeight?screen.height:screen.width):innerHeight);document.documentElement.classList.add('standalone');document.documentElement.style.setProperty('--appH',h+'px')}
 function frame(){standaloneFix();$('#stage').classList.toggle('framed',innerWidth>=700&&innerHeight>=520);if(MAP)MAP.resize();layoutSheet()}
 
 /* ---------- map ---------- */
@@ -3060,11 +3067,11 @@ function openSOS(){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.find(c=>c.
  <p class="src">Demo: the call and security-team alert are simulated. Emergency numbers, crisis lines and hospitals are real.</p>`,sh=>{
   $('#sosCall',sh).addEventListener('click',()=>notify({title:`Demo: would call ${num||'local emergency services'}`,body:'Calling is disabled in this demo so prospects cannot reach real emergency services by accident.',tag:'Aware · SOS'}));
   $('#sosTeam',sh).addEventListener('click',()=>notify({title:'Security team alerted',body:`Your team received an SOS with your position: ${hi.title}. They will call you back within 2 minutes.`,tag:'Aware · SOS'}));
-  $('#sosShare',sh).addEventListener('click',async()=>{const url=`https://maps.apple.com/?ll=${YOU.lat},${YOU.lon}&q=My%20location`;const text=`I need help. My location: ${hi.title} (${YOU.lat.toFixed(5)}, ${YOU.lon.toFixed(5)})`;
+  $('#sosShare',sh).addEventListener('click',async()=>{const url=locUrl(YOU.lat,YOU.lon);const text=`I need help. My location: ${hi.title} (${YOU.lat.toFixed(5)}, ${YOU.lon.toFixed(5)})`;
    try{if(navigator.share){await navigator.share({title:'My location',text,url});return}}catch(e){return}
    try{await navigator.clipboard.writeText(text+' '+url);notify({title:'Location copied',body:'Paste it into any message.',tag:'Aware · SOS'})}catch(e){}});
   loadHospitals($('#sosHosp',sh))})}
-async function shareLoc(){const hi=hereInfo();const url=`https://maps.apple.com/?ll=${YOU.lat},${YOU.lon}&q=My%20location`;const text=`My location: ${hi.title} (${YOU.lat.toFixed(5)}, ${YOU.lon.toFixed(5)})`;
+async function shareLoc(){const hi=hereInfo();const url=locUrl(YOU.lat,YOU.lon);const text=`My location: ${hi.title} (${YOU.lat.toFixed(5)}, ${YOU.lon.toFixed(5)})`;
  try{if(navigator.share){await navigator.share({title:'My location',text,url});return}}catch(e){return}
  try{await navigator.clipboard.writeText(text+' '+url);notify({title:'Location copied',body:'Paste it into any message.',tag:'Aware'})}catch(e){}}
 let SAFE_KEY='';
@@ -3104,7 +3111,7 @@ async function loadHospitals(el){const x=YOU.lon,y=YOU.lat;let res=[];
  for(const s of[0.06,0.2,0.6]){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=hospital&limit=15&bounded=1&accept-language=en&viewbox=${x-s},${y+s*0.75},${x+s},${y-s*0.75}`);const j=await r.json();
   res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
  const seen=new Set();res=res.sort((a,b)=>a.d-b.d).filter(h=>!seen.has(h.n)&&seen.add(h.n)).slice(0,3);
- el.innerHTML=res.length?res.map(h=>`<a class="arow" href="https://maps.apple.com/?daddr=${h.lat},${h.lon}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>${h.d<1?Math.round(h.d*1000)+' m':h.d.toFixed(1)+' km'} · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospital found nearby in OpenStreetMap. Call the emergency number.</p>'}
+ el.innerHTML=res.length?res.map(h=>`<a class="arow" href="${dirUrl(h.lat,h.lon)}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>${h.d<1?Math.round(h.d*1000)+' m':h.d.toFixed(1)+' km'} · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospital found nearby in OpenStreetMap. Call the emergency number.</p>'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-sos]')){closeAll();go('safety')}});
 
 /* ---------- v5: check-in timer ---------- */
@@ -3272,7 +3279,7 @@ function medHtml(lon,lat){const id='med'+Math.round(Math.random()*1e6);setTimeou
  <div class="card" style="margin-top:8px"><div class="kvr"><span>Approved airport transfer and drivers</span><b style="font-size:14px">Set by your organisation</b></div><p class="src" style="margin:4px 0 0">In the business version your travel desk adds vetted drivers, clinics and hotels here.</p></div>`}
 async function hospAt(x,y,el){let res=[];for(const s of[0.05,0.15]){try{const j=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=hospital&limit=12&bounded=1&accept-language=en&viewbox=${x-s},${y+s*0.75},${x+s},${y-s*0.75}`).then(r=>r.json());res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum|hospital/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
  const seen=new Set();res=res.sort((a,b)=>a.d-b.d).filter(h=>!seen.has(h.n)&&seen.add(h.n)).slice(0,3);
- el.innerHTML=res.length?res.map(h=>`<a class="arow" href="https://maps.apple.com/?daddr=${h.lat},${h.lon}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>Hospital · ${h.d.toFixed(1)} km from the centre · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospitals found in the map data.</p>'}
+ el.innerHTML=res.length?res.map(h=>`<a class="arow" href="${dirUrl(h.lat,h.lon)}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>Hospital · ${h.d.toFixed(1)} km from the centre · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospitals found in the map data.</p>'}
 /* --- should I go? --- */
 function goVerdict(v){return v<4?['go','Go','Normal precautions'] : v<6?['care','Go with care','Plan around the risks below'] : v<7.5?['recon','Reconsider','Essential travel only, with a security plan'] : ['no','Don’t go','Postpone unless your security team approves']}
 function shouldGoScore(kind,k,from,to){const today=new Date(new Date().toDateString());const d0=Math.round((from-today)/864e5),d1=Math.round((to-today)/864e5);const wins=WINDOWS.filter((w,i)=>{const off=w.k==='now'||w.k==='tonight'?0:+w.k.slice(1);return off>=d0&&off<=d1});
@@ -3343,7 +3350,7 @@ function openReport(){const R={cat:null,scope:null,when:'now',text:'',anon:false
  <div class="sec">Where</div><div class="card rp-loc"><div class="rp-here">${ico('pin')}<div><b id="rpPlace">${esc(hi.title)}</b><small>Your current position · ${YOU.lat.toFixed(4)}, ${YOU.lon.toFixed(4)}</small></div></div>
   <div class="rp-lab">How far does it reach?</div><div class="chips rp-chips" id="rpScope">${RSCOPES.map(s=>`<button class="chip" data-rscope="${s[0]}">${s[1]}</button>`).join('')}</div></div>
  <div class="sec">When</div><div class="seg rp-when">${RWHEN.map(w=>`<button data-rwhen="${w[0]}" class="${w[0]==='now'?'on':''}">${w[1]}</button>`).join('')}</div>
- <div class="sec">Details <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div><textarea id="rpText" class="rp-text" rows="3" maxlength="500" placeholder="What is happening? Do not include names or personal details of others."></textarea>
+ <div class="sec">Details · optional</div><textarea id="rpText" class="rp-text" rows="3" maxlength="500" placeholder="What is happening? Do not include names or personal details of others."></textarea>
  <button class="btn sec press" id="rpPhoto">${ico('cam')}<span>Add photo</span></button>
  <div class="tog"><div><b>Send anonymously</b><span>Your name and employer are not shared with Manukai analysts. Location is still used.</span></div><button class="sw" id="rpAnon" aria-label="Send anonymously"></button></div>
  <button class="btn pri press rp-send" id="rpSend" disabled>${ico('flag')}Send report</button>
