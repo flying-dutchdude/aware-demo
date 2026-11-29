@@ -1993,7 +1993,7 @@ function adjA(a){const adj=[];
  if(P.drive&&/hijack|carjack|road|traffic|blockade/i.test(a.title+' '+(a.summary||'')))adj.push(['Driving yourself',0.3]);
  return{s:clamp(a.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sA=a=>adjA(a).s;
-function forYou(a){return a.city==='AMS'||a.tags.includes('trip')||a.tags.includes('trip2')||a.cc==='NL'||(P.role==='aircrew'&&a.tags.includes('aircrew'))||(P.nat==='US'&&a.tags.includes('us'))||(P.role==='security'&&a.tags.includes('defence'))||(P.role==='field'&&a.tags.includes('maritime'))}
+function forYou(a){return nearPlace(a)||a.city==='AMS'||a.tags.includes('trip')||a.tags.includes('trip2')||a.cc==='NL'||(P.role==='aircrew'&&a.tags.includes('aircrew'))||(P.nat==='US'&&a.tags.includes('us'))||(P.role==='security'&&a.tags.includes('defence'))||(P.role==='field'&&a.tags.includes('maritime'))}
 function adjC(c){const adj=[];
  if(P.lgbtq){let d=(c.s[7]-c.score)*0.25;if(d<0)d=Math.max(d*0.4,-0.4);if(Math.abs(d)>=0.1)adj.push([d>0?'LGBTQ+ legal and social risk':'Strong LGBTQ+ protections',d])}
  if(P.nat==='US'&&['AE','IL','EG'].includes(c.cc))adj.push(['US citizen: anti-US targeting',0.3]);
@@ -2193,8 +2193,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
 function showOnMap(id){const a=alertById(id);if(!a)return;closeAll();go('now');if(a.city&&!a.win.includes(S.win)){S.win=a.win[0];renderChips();refreshOverlays();renderNow()}setDetent(1);setTimeout(()=>flyTo(a.lon,a.lat,a.city?14:5.2),380)}
 
 /* ---------- alerts view ---------- */
-const AF=[['you','For you'],['trip','My trips'],['city','Cities'],['global','Global'],['all','All']];
-function filtA(f){return ALERTS.filter(a=>f==='you'?forYou(a):f==='trip'?(a.tags.includes('trip')||a.tags.includes('trip2')):f==='city'?!!a.city:f==='global'?!a.city:true).sort((a,b)=>sA(b)-sA(a))}
+const AF=[['you','For you'],['trip','My trips'],['places','My places'],['city','Cities'],['global','Global'],['all','All']];
+function nearPlace(a){return !a.noMap&&(P.places||[]).some(p=>hav(p.lon,p.lat,a.lon,a.lat)<=2)}
+function filtA(f){return ALERTS.filter(a=>f==='you'?forYou(a):f==='places'?nearPlace(a):f==='trip'?(a.tags.includes('trip')||a.tags.includes('trip2')):f==='city'?!!a.city:f==='global'?!a.city:true).sort((a,b)=>sA(b)-sA(a))}
 function renderAlerts(){const f=S.alertFilter;const all=filtA(f);const you=f==='you';const shown=you?all.filter(a=>sA(a)>=P.thr):all;const hidden=all.length-shown.length;
  const nw=shown.filter(a=>aState(a)!=='seen'),old=shown.filter(a=>aState(a)==='seen');
  const list=you?(nw.length?`<div class="sec">New<a data-markall>Mark all as read</a></div><div class="list">${nw.map(aRow).join('')}</div>`:'')+(old.length?`<div class="sec">Active for you</div><div class="list">${old.map(aRow).join('')}</div>`:'')
