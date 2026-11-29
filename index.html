@@ -648,6 +648,8 @@ html.deck .arow .mapgo{border-radius:8px}
      <p class="lede">Risk beyond the travel advice for any city, district, place or country.</p>
      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, places, countries" autocomplete="off" enterkeyhint="search"></div>
      <div class="chips" id="exTry"><button class="chip" data-sq="Wallen">Wallen</button><button class="chip" data-sq="Bastille">Bastille</button><button class="chip" data-sq="Molenbeek">Molenbeek</button><button class="chip" data-sq="Beirut">Beirut</button><button class="chip" data-sq="Hong Kong">Hong Kong</button><button class="chip" data-sq="Mexico">Mexico</button></div>
+     
+     <div class="seg" id="exSeg"><button data-ex="cities" class="on">Cities</button><button data-ex="countries">Countries</button></div>
      <div id="wmini"></div>
      <div class="chips" id="countrySort"><button class="chip on" data-cs="risk">Highest risk</button><button class="chip" data-cs="az">A–Z</button></div>
      <div id="citiesList"></div><div class="list" id="countriesList"></div>
@@ -2147,10 +2149,16 @@ function cRow(c){const s=sC(c);return`<button class="arow" data-country="${c.cc}
 function worldMini(){let g='';WCELLS.forEach(([c,r,ch])=>{const C=CBYMK[ch];if(r<4||r>58)return;g+=`<circle cx="${c*6+3}" cy="${r*6+3}" r="2.2" fill="${C?col(sC(C)):'#24515f'}"${C?` data-country="${C.cc}"`:''}/>`});
  COUNTRIES.filter(c=>['NL','SG','IL','BE','CH','EE','LV','LT','LB','HK'].includes(c.cc)).forEach(c=>g+=`<circle cx="${wx(c.lon)}" cy="${wy(c.lat)}" r="5" fill="${col(sC(c))}" stroke="#06212c" stroke-width="1.5" data-country="${c.cc}"/>`);
  return`<div class="wmap"><svg viewBox="120 24 900 330">${g}</svg></div>`}
-function renderCountries(){const q=S.countryQ.trim().toLowerCase();$('#wmini').style.display=q?'none':'';$('#countrySort').style.display=q?'none':'';$('#exTry').style.display=q?'none':'';if(q){$('#citiesList').innerHTML=searchHtml(q);$('#countriesList').innerHTML='';return}let list=COUNTRIES.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);
- list.sort(S.countrySort==='risk'?(a,b)=>sC(b)-sC(a):(a,b)=>a.name.localeCompare(b.name));
- $('#countriesList').innerHTML=list.map(cRow).join('')||'<p class="lede" style="padding:14px">No match in the demo set.</p>';
- $$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));$('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML=q?'':`<div class="sec">City reports</div><div class="list">${CITY_KEYS.map(k=>{const I=CITY_INFO[k]||CITIES.find(c=>c.k===k)||{};return wm(cityRow(k),I.lon,I.lat,I.z||11.5)}).join('')}</div><div class="sec">Countries</div>`}
+function renderCountries(){const q=S.countryQ.trim().toLowerCase();const ex=S.exTab||'cities';
+ ['#exSeg','#countrySort','#exTry'].forEach(x=>$(x).style.display=q?'none':'');$('#wmini').style.display=q||ex!=='countries'?'none':'';
+ if(q){$('#citiesList').innerHTML=searchHtml(q);$('#countriesList').innerHTML='';return}
+ $$('#exSeg [data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===ex));$$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));
+ const risk=S.countrySort==='risk';
+ if(ex==='cities'){const ks=CITY_KEYS.slice().sort(risk?(a,b)=>cityOverall(b)-cityOverall(a):(a,b)=>cityName(a).localeCompare(cityName(b)));
+  $('#citiesList').innerHTML=`<div class="list">${ks.map(k=>{const I=CITY_INFO[k]||CITIES.find(c=>c.k===k)||{};return wm(cityRow(k),I.lon,I.lat,I.z||11.5)}).join('')}</div>`;$('#countriesList').innerHTML='';$('#countriesList').style.display='none';return}
+ const list=COUNTRIES.slice().sort(risk?(a,b)=>sC(b)-sC(a):(a,b)=>a.name.localeCompare(b.name));
+ $('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML='';$('#countriesList').style.display='';$('#countriesList').innerHTML=list.map(c=>wm(cRow(c),c.lon,c.lat,5.2)).join('')}
+$('#exSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){S.exTab=b.dataset.ex;renderCountries()}});
 $('#cq').addEventListener('input',e=>{S.countryQ=e.target.value;renderCountries()});
 $('#countrySort').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){S.countrySort=b.dataset.cs;renderCountries()}});
 
