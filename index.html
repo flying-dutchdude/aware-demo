@@ -1920,7 +1920,7 @@ Object.assign(CITY_META,{
 });
 
 ALERTS.push(
- {id:'kyiv-strikes', city:'KYV', cc:'UA', title:'Massed drone and missile strikes on Kyiv', cat:'conflict', place:'Kyiv (citywide)', lon:30.5234, lat:50.4501, win:['now','tonight','d1','d2','d3','d5','d10'], score:8.4, trend:'flat', conf:85, status:'Active', when:'Mostly at night', upd:'today', tags:['night'],
+ {id:'kyiv-strikes', city:'KYV', cc:'UA', citywide:true, title:'Massed drone and missile strikes on Kyiv', cat:'conflict', place:'Kyiv (citywide)', lon:30.5234, lat:50.4501, win:['now','tonight','d1','d2','d3','d5','d10'], score:8.4, trend:'flat', conf:85, status:'Active', when:'Mostly at night', upd:'today', tags:['night'],
   summary:'Russia regularly launches hundreds of drones and dozens of missiles in a single night, with Kyiv a primary target. Strikes hit energy infrastructure and residential buildings across the city, and debris from interceptions causes damage and casualties.',
   drivers:['Ongoing full-scale war','Winter campaign against energy infrastructure','Air-defence saturation tactics'],
   advice:['Go to a shelter or an inner room away from windows when the air-raid alert sounds','Keep power banks, water and a torch ready for outages'],
@@ -2260,7 +2260,7 @@ function layerScore(city,D,win,layer){const C=cOf(city);let v=C?C.s[LDIM[layer]]
 function distScore(city,key,win=S.win,layer=S.layer){const D=DIST(city)[key];if(layer==='terror'||layer==='conflict'||layer==='hybrid')return layerScore(city,D,win,layer);
  let c=D.c+(win==='tonight'?D.n:(win==='d2'||win==='d3'||win==='d10')?D.n*.35:0)+(P.solo&&win==='tonight'?0.4:0)+(P.gender==='f'?(win==='tonight'?0.2+D.n*0.3:0.1):0)+(P.gender==='m'&&win==='tonight'?D.n*0.1:0)+(P.exp==='new'?0.2:P.exp==='pro'?-0.2:0);
  let u=D.u;EVENTS.forEach(e=>{if(e.city===city&&e.win===win&&e.d[key]!=null)u=Math.max(u,e.d[key])});
- c=clamp(c,0,10);u=clamp(u,0,10);return layer==='crime'?c:layer==='unrest'?u:Math.max(c,u)}
+ c=clamp(c,0,10);u=clamp(u,0,10);if(layer==='crime')return c;if(layer==='unrest')return u;let x=Math.max(c,u);ALERTS.forEach(a=>{if(a.citywide&&a.city===city&&a.win.includes(win))x=Math.max(x,sA(a)*0.9)});return x}
 const winLabel=k=>WINDOWS.find(w=>w.k===k).label;
 const alertById=id=>ALERTS.find(a=>a.id===id);
 const visibleOnMap=a=>!a.noMap&&(!a.city||a.win.includes(S.win));
