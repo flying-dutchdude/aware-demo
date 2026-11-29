@@ -3153,13 +3153,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-look]');if
 /* ---------- init ---------- */
 document.addEventListener('gesturestart',e=>e.preventDefault());
 ['#phone','#app','#v-now','#modal','#stage'].forEach(q=>{const el=$(q);if(el)el.addEventListener('scroll',()=>{if(el.scrollTop||el.scrollLeft){el.scrollTop=0;el.scrollLeft=0}})});
-renderChips();
-const ro=new ResizeObserver(()=>{layoutSheet();setSeg($('#tabbar'),S.tab,'t')});ro.observe($('#phone'));
-addEventListener('resize',frame);
-frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();sosTab();
-if(!P.done)showOnb(0);
-}
-
 
 /* ================= v29: CEO review round ================= */
 /* --- why is this for me --- */
@@ -3262,6 +3255,13 @@ let RECENT=store.get('recent',[]);
 function track(label,q){RECENT=[q,...RECENT.filter(x=>x!==q)].slice(0,4);store.set('recent',RECENT)}
 {const oc=openCity,oco=openCountry;openCity=function(k){if(CITY_INFO[k])track(k,cityName(k));return oc.apply(this,arguments)};openCountry=function(cc){const C=COUNTRIES.find(x=>x.cc===cc);if(C)track(cc,C.name);return oco.apply(this,arguments)}}
 function exChips(){const el=$('#exTry');if(!el)return;const tr=allTrips().map(t=>t.title);const rc=RECENT.filter(x=>!tr.includes(x));el.innerHTML=(tr.length?`<span class="chl">Your trips</span>`+tr.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')+(rc.length?`<span class="chl">Recent</span>`+rc.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')}
+
+renderChips();
+const ro=new ResizeObserver(()=>{layoutSheet();setSeg($('#tabbar'),S.tab,'t')});ro.observe($('#phone'));
+addEventListener('resize',frame);
+frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();sosTab();
+if(!P.done)showOnb(0);
+}
 
 </script>
 </body>
