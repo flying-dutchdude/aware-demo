@@ -647,7 +647,7 @@ details.more{margin-top:6px}details.more summary{cursor:pointer;color:var(--cyan
 .ctx .yi svg{width:15px;height:15px}
 .ctx .yi.gps{background:rgba(92,216,247,.2);color:var(--cyan)}
 .cmode{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:1px}
-.cmode.view{color:var(--cyan)}
+.cmode.vw{color:var(--cyan)}
 .tod.t7.mini{height:74px;margin:2px 0 0}
 .vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.vbtns .btn{margin:0;font-size:14px;padding:0 10px}
 .nexttrip{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.04)}
@@ -2083,7 +2083,7 @@ let MAP=null,COUNTRY_GEO=null,MAPREADY=false;const MARKERS=[];
 const BASE_STYLE='https://tiles.openfreemap.org/styles/dark';
 function initMap(){
  if(!window.maplibregl){$('#map').innerHTML='<p class="maperr">The map library could not load. Check your connection and reload.</p>';return}
- try{MAP=new maplibregl.Map({container:'map',style:BASE_STYLE,center:[YOU.lon,YOU.lat+0.012],zoom:11.3,minZoom:1,maxZoom:18,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,renderWorldCopies:true,fadeDuration:150})}
+ try{MAP=new maplibregl.Map({container:'map',style:BASE_STYLE,center:[YOU.lon,YOU.lat],zoom:11.6,minZoom:1,maxZoom:18,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,renderWorldCopies:true,fadeDuration:150})}
  catch(e){$('#map').innerHTML='<p class="maperr">This device cannot display the interactive map (WebGL unavailable).</p>';return}
  MAP.touchZoomRotate.disableRotation();MAP.keyboard.disableRotation&&MAP.keyboard.disableRotation();
  MAP.on('style.load',()=>{restyle();addOverlays();MAPREADY=true;applyPadding();onZoom();onMove()});
@@ -2211,7 +2211,7 @@ function renderNow(){youPill();const youMode=isYouCtx(CTX);let h='';
  else{const c=CTX;const isD=c.type==='d',isC=c.type==='c';const D=isD?DIST(c.city)[c.key]:null;const C=isC?COUNTRIES.find(x=>x.cc===c.cc):null;
   const fc=isD?WINDOWS.map(w=>[w.tick,distScore(c.city,c.key,w.k)]):null;const pk=fc?fc.reduce((m,x)=>x[1]>m[1]?x:m,['',-1]):null;
   const verdict=c.v!=null?`${band(c.v)}${pk&&pk[1]>c.v+0.2?` · peaks ${f1(pk[1])} ${esc(pk[0].toLowerCase())}`:''}${isC?' · '+esc(cTop(C)):''}`:'';
-  h=`<div class="here" id="bhead">${c.v!=null?ring(c.v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('map')}</div>`}<div><small class="cmode view">Viewing${S.layer!=='all'?' · '+esc(LNAMES[S.layer]):''}</small><h3>${esc(isD?distLabel(D):c.title)}</h3><p>${isD?esc(cityName(c.city))+' · ':''}${verdict||esc(c.sub)}</p></div></div>`;
+  h=`<div class="here" id="bhead">${c.v!=null?ring(c.v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('map')}</div>`}<div><small class="cmode vw">Viewing${S.layer!=='all'?' · '+esc(LNAMES[S.layer]):''}</small><h3>${esc(isD?distLabel(D):c.title)}</h3><p>${isD?esc(cityName(c.city))+' · ':''}${verdict||esc(c.sub)}</p></div></div>`;
   if(fc)h+=`<div class="sec">Next 10 days</div><div class="card">${stripHtml(fc)}</div>`;
   if(isD){h+=ctxHtml({city:c.city,cc:(CITY_INFO[c.city]||{}).cc});h+=adviceHtml([...alertAdv(ALERTS.filter(a=>!a.noMap&&a.city===c.city&&a.win.includes(S.win)&&hav(D.ctr[0],D.ctr[1],a.lon,a.lat)<=2)),...cityAdv(c.city),...countryAdv((CITY_INFO[c.city]||{}).cc)],2)}
   if(isC){h+=adviceHtml(countryAdv(c.cc),2)}
