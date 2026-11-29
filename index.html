@@ -1583,6 +1583,31 @@ ALERTS.push(
   sources:'Gemeente Eindhoven · Manukai pattern model'}
 );
 
+/* v11: Gouda, Enschede, Boekelo, Aalsmeer, Badhoevedorp */
+Object.assign(CITY_REMOTE,{
+ GDA:[{pdok:'Gouda',c:'buurten',t:0.00008}],
+ ENS:[{pdok:'Enschede',c:'buurten',t:0.00012,xwk:['WK015309']}],
+ BOE:[{pdok:'Enschede',c:'buurten',t:0.00010,only:['Dorp Boekelo','Boekelerveld','Buurtschap Usselo','Buurtschap Broekheurne']}],
+ AAL:[{pdok:'Aalsmeer',c:'buurten',t:0.00008}],
+ BHD:[{pdok:'Haarlemmermeer',c:'buurten',t:0.00006,wk:['WK039405'],pre:'Badhoevedorp '}]
+});
+['GDA','ENS','BOE','AAL','BHD'].forEach(k=>{CITY_REMOTE_SRC[k]='CBS Wijken en Buurten 2024 via PDOK';CITY_UNIT[k]='Neighbourhood'});
+Object.assign(CITY_DEF2,{GDA:[2.4,0.8,0.4,'Residential, low risk.'],ENS:[2.6,0.8,0.4,'Residential, low risk.'],BOE:[1.4,0.6,0.3,'Rural, very low risk.'],AAL:[1.8,0.6,0.3,'Residential, very low risk. Under Schiphol flight paths.'],BHD:[1.6,0.6,0.3,'Residential, very low risk. Next to Schiphol and the A4/A9.']});
+Object.assign(CITY_INFO,{
+ GDA:{name:'Gouda', cc:'NL', lon:4.7104, lat:52.0115, z:12.6, sum:'Low risk historic city. The centre gets busy on market days and during December events on the Markt. A few neighbourhoods, such as Oosterwei, have had more youth nuisance than the city average. No significant concerns for visitors.', keys:['Normal precautions','Expect crowds on the Markt on market days and in December']},
+ ENS:{name:'Enschede', cc:'NL', lon:6.8937, lat:52.2215, z:12.2, sum:'Low risk. Nightlife around the Oude Markt is busy at weekends, with occasional fights after closing. Petty theft occurs near the station. FC Twente match days bring crowds and police. The University of Twente campus is very low risk.', keys:['Normal precautions','Leave the Oude Markt area before closing time on weekend nights','Expect traffic and crowds on FC Twente match days']},
+ BOE:{name:'Boekelo', cc:'NL', lon:6.8030, lat:52.2030, z:13.2, sum:'A village in the municipality of Enschede with very low crime. The main crowds come with the international Military Boekelo eventing competition in October.', keys:['Normal precautions','Book early around the October eventing competition']},
+ AAL:{name:'Aalsmeer', cc:'NL', lon:4.7590, lat:52.2630, z:12.6, sum:'Very low risk. Home of the flower auction, with heavy truck traffic on the main roads in the early morning. Large parts of the town lie under Schiphol approach and departure routes.', keys:['Normal precautions','Expect heavy freight traffic early in the morning']},
+ BHD:{name:'Badhoevedorp', cc:'NL', lon:4.7810, lat:52.3380, z:13.6, sum:'A quiet residential village next to Schiphol, popular with airport staff. Very low crime. Car and bike theft are the most common issues.', keys:['Normal precautions','Lock cars and bikes']}
+});
+Object.assign(CITY_META,{
+ GDA:{'Nieuwe Markt e.o.':[2.8,1.0,0.5,'Historic centre: busy on market days.'],'De Baan e.o.':[2.6,1.0,0.5,'Historic centre.'],'Turfmarkt e.o.':[2.6,1.0,0.5,'Historic centre.'],'Raam e.o.':[2.6,1.0,0.5,'Historic centre.'],'Oosterwei':[3.4,0.8,0.5,'More youth nuisance than the city average.'],'De Korte Akkeren Oud':[3.0,0.8,0.5,'Residential, somewhat higher nuisance.']},
+ ENS:{'City':[3.4,1.2,0.8,'Centre: Oude Markt nightlife busy at weekends; petty theft near the station.'],'Drienerveld-U.T.':[1.6,0.6,0.3,'University of Twente campus, very low risk.'],'Roombeek-Roomveldje':[2.2,0.6,0.4,'Rebuilt residential and cultural area, low risk.']},
+ BOE:{'Dorp Boekelo':[1.6,0.6,0.3,'Village centre, very low risk. Crowds during the October eventing competition.']},
+ AAL:{'Centrum':[2.0,0.8,0.4,'Village centre, very low risk.']},
+ BHD:{'Centrum':[1.8,0.6,0.3,'Village centre, very low risk.']}
+});
+
 const GEO_PARIS=`1|444,238|411,194 421,204 501,233 488,269 476,289 448,263 417,252 383,235 399,202 399,197 411,194
 2|469,204|503,227 501,233 484,227 421,204 411,194 458,181 514,197 503,227
 3|537,236|552,208 564,235 570,279 544,270 525,253 498,241 514,197 552,208
@@ -2354,7 +2379,7 @@ function dpSimp(pts,tol){if(pts.length<5)return pts;const keep=new Uint8Array(pt
   for(let k=i+1;k<j;k++){const[px,py]=pts[k];let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));const ex=ax+t*dx-px,ey=ay+t*dy-py,d=ex*ex+ey*ey;if(d>md){md=d;mi=k}}
   if(md>tol*tol){keep[mi]=1;st.push([i,mi],[mi,j])}}return pts.filter((_,k)=>keep[k])}
 async function fetchPDOK(s){const j=await fetch(`https://api.pdok.nl/cbs/wijken-en-buurten-2024/ogc/v1/collections/${s.c}/items?f=json&limit=1000&gemeentenaam=${encodeURIComponent(s.pdok)}`).then(r=>r.json());const out=[];
- for(const f of j.features||[]){const pr=f.properties||{};if(pr.water==='JA'||!f.geometry)continue;let n=(s.c==='wijken'?pr.wijknaam:pr.buurtnaam)||'';n=n.replace(/^Wijk \d+\s+/,'').trim();if(!n||PDOK_X.includes(n))continue;
+ for(const f of j.features||[]){const pr=f.properties||{};if(pr.water==='JA'||!f.geometry)continue;let n=(s.c==='wijken'?pr.wijknaam:pr.buurtnaam)||'';if(s.wk&&!s.wk.includes(pr.wijkcode))continue;if(s.xwk&&s.xwk.includes(pr.wijkcode))continue;n=n.replace(/^Wijk \d+\s+/,'').trim();if(s.only&&!s.only.includes(n))continue;if(s.pre&&n.startsWith(s.pre))n=n.slice(s.pre.length);if(!n||PDOK_X.includes(n))continue;
   const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;const r=polys.map(p=>p[0]).filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(!r)continue;
   const sr=dpSimp(r,s.t||0.0001);if(sr.length<4)continue;out.push([n,sr.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])}
  return out}
