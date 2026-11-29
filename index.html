@@ -740,6 +740,11 @@ html.deck .aacts button{border-radius:8px}
 .rp-json{margin-top:10px}.rp-json summary{cursor:pointer;color:var(--ink2);font-size:13px}.rp-json pre{font-size:11px;line-height:1.35;background:rgba(0,0,0,.3);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap;color:var(--ink2)}
 .brf-row .brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16)!important;color:#ffa24a!important}
 .search .sclear{flex:none;border:0;background:none;padding:0;width:28px;height:28px;margin-right:-6px;display:grid;place-items:center;color:var(--ink2);cursor:pointer}.search .sclear[hidden]{display:none}.search .sclear svg{width:18px;height:18px;opacity:.75}
+/* v31: spacing consistency. .btn.sec used to inherit the section-header margins of .sec */
+.btn.sec{margin:0}
+.btn+.btn,.vbtns+.btn,.btn+.vbtns{margin-top:10px}
+.card+.btn,.list+.btn,.card+.vbtns,.list+.vbtns,.btn+.card,.btn+.list,.vbtns+.card,.vbtns+.list{margin-top:12px}
+.vbtns{margin:12px 0}.vbtns:last-child{margin-bottom:0}.vbtns+.vbtns{margin-top:-2px}
 
 </style>
 </head>
