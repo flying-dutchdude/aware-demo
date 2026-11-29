@@ -579,6 +579,12 @@ html.deck .btn.sos-big{border-radius:14px}
 @keyframes cipulse{50%{transform:scale(1.35)}}
 .tog.pf .pfc{margin:10px 0 2px;padding:0;flex-wrap:wrap;overflow:visible;gap:6px}
 .tog.pf .pfc .chip{flex:none}
+/* v13: nav lower, no footer stripe, map to the top edge */
+#tabbar,#searchBtn{bottom:max(8px,calc(var(--sab) - 14px))}
+html.deck #dock::after{display:none}
+#dock{height:calc(var(--sab) + 82px)}
+#stage.maptab:not(.framed) #topband{background:transparent;height:max(1px,calc(env(safe-area-inset-top) + 14px));background:linear-gradient(rgba(6,26,34,.55),rgba(6,26,34,0))}
+#stage.maptab:not(.framed) #topband::after{display:none}
 
 </style>
 </head>
@@ -2022,7 +2028,7 @@ $('#layerPop').addEventListener('click',e=>{const b=e.target.closest('button');i
 
 /* ---------- bottom sheet ---------- */
 const BS=$('#bsheet');let detent=1,sheetY=0;
-const peekPx=()=>182+($('#sabProbe').offsetHeight||0);const miniPx=()=>118+($('#sabProbe').offsetHeight||0);
+const navB=()=>Math.max(8,($('#sabProbe').offsetHeight||0)-14);const peekPx=()=>174+navB();const miniPx=()=>110+navB();
 function layoutSheet(){const H=BS.offsetHeight;const ys=[H-miniPx(),H-peekPx(),H*0.44,0];sheetY=ys[detent];BS.style.transform=`translateY(${sheetY}px)`;BS.classList.toggle('full',detent===3);$('#legend').style.bottom=(H-sheetY+10)+'px';$('#legend').style.visibility=detent===3?'hidden':'';applyPadding()}
 function setDetent(d){detent=clamp(d,0,3);if(detent<3)$('#bbody').scrollTop=0;layoutSheet()}
 (()=>{let st=null,dragged=false;const BB=$('#bbody');
@@ -2260,7 +2266,7 @@ function simulate(){const a=alertById('paris-bastille');if(!simDone){a.score=6.3
  changed();notify({title:'Forecast update · Paris 11e',body:'RiskScore for Thursday’s Bastille march rises to 6.3. Avoid Bastille and the 11e this afternoon.',tag:'Aware · Forecast',act:()=>openAlert('paris-bastille')})}
 
 /* ---------- tabs ---------- */
-function go(tab){S.tab=tab;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));setSeg($('#tabbar'),tab,'t');$('#tabbar').classList.toggle('nosel',tab==='countries');$('#searchBtn').classList.toggle('on',tab==='countries');if(tab==='safety')renderSafety();$('#tabbar').classList.remove('mini');$('#searchBtn').classList.remove('mini');
+function go(tab){S.tab=tab;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));setSeg($('#tabbar'),tab,'t');$('#tabbar').classList.toggle('nosel',tab==='countries');$('#stage').classList.toggle('maptab',tab==='now');$('#searchBtn').classList.toggle('on',tab==='countries');if(tab==='safety')renderSafety();$('#tabbar').classList.remove('mini');$('#searchBtn').classList.remove('mini');
  if(tab==='now'){if(MAP)MAP.resize();layoutSheet();requestAnimationFrame(()=>{if(MAP)MAP.resize()})}}
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b){closeAll();go(b.dataset.t)}});
 $$('.view .scroll').forEach(sc=>{let ly=0;sc.addEventListener('scroll',()=>{const y=sc.scrollTop;const top=sc.parentElement.querySelector('.ptop');if(top)top.classList.toggle('scrolled',y>40);
