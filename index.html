@@ -681,7 +681,7 @@ details.more{margin-top:6px}details.more summary{cursor:pointer;color:var(--cyan
     <div class="scroll" style="position:absolute;inset:0"><div class="page">
      <h1 class="big">Explore</h1>
      <p class="lede">Risk beyond the travel advice for any city, district, place or country.</p>
-     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, places, countries" autocomplete="off" enterkeyhint="search"></div>
+     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, addresses, hotels" autocomplete="off" enterkeyhint="search"></div>
      <div class="chips" id="exTry"><button class="chip" data-sq="Wallen">Wallen</button><button class="chip" data-sq="Bastille">Bastille</button><button class="chip" data-sq="Molenbeek">Molenbeek</button><button class="chip" data-sq="Beirut">Beirut</button><button class="chip" data-sq="Hong Kong">Hong Kong</button><button class="chip" data-sq="Mexico">Mexico</button></div>
      
      <div class="seg" id="exSeg"><button data-ex="cities" class="on">Cities</button><button data-ex="countries">Countries</button></div>
@@ -2215,7 +2215,7 @@ function worldMini(){let g='';WCELLS.forEach(([c,r,ch])=>{const C=CBYMK[ch];if(r
  return`<div class="wmap"><svg viewBox="120 24 900 330">${g}</svg></div>`}
 function renderCountries(){const q=S.countryQ.trim().toLowerCase();const ex=S.exTab||'cities';
  ['#exSeg','#countrySort','#exTry'].forEach(x=>$(x).style.display=q?'none':'');$('#wmini').style.display=q||ex!=='countries'?'none':'';
- if(q){$('#citiesList').innerHTML=searchHtml(q);$('#countriesList').innerHTML='';return}
+ if(q){$('#citiesList').innerHTML=searchHtml(q).replace('<p class="lede" style="padding:14px 2px">No results in the demo data.</p>','')+'<div id="geoRes"></div>';$('#countriesList').innerHTML='';geoSearch(q);return}
  $$('#exSeg [data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===ex));$$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));
  const risk=S.countrySort==='risk';
  if(ex==='cities'){const ks=CITY_KEYS.slice().sort(risk?(a,b)=>cityOverall(b)-cityOverall(a):(a,b)=>cityName(a).localeCompare(cityName(b)));
@@ -2347,6 +2347,16 @@ const PLACE_SEARCH=[['Dubai',55.27,25.2,9],['Bahrain',50.55,26.07,8],['Tallinn',
 const hmap=(lon,lat,z)=>isFinite(lon)&&isFinite(lat)?`<span class="mapgo hm" role="button" aria-label="Show on map" data-mapgo="${lon},${lat},${z}">${ico('map')}</span>`:'';
 function wm(h,lon,lat,z){if(!isFinite(lon)||!isFinite(lat))return h;const k=h.lastIndexOf(chevSvg);if(k<0)return h;return h.slice(0,k)+`<span class="mapgo" role="button" aria-label="Show on map" data-mapgo="${lon},${lat},${z}">${ico('map')}</span>`+h.slice(k)}
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mapgo]');if(!m)return;e.preventDefault();e.stopPropagation();const[lo,la,z]=m.dataset.mapgo.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),420)},true);
+let GEO_RES=[],GEO_T=null,GEO_TMP=null;const GEO_CACHE={};
+function geoType(n){const t=(n.type||'')+' '+(n.category||n.class||'');return/hotel|hostel|guest_house|motel/.test(t)?'hotel':/embassy|diplomatic/.test(t)?'embassy':/office|company/.test(t)?'office':/theatre|museum|arts_centre|stadium|exhibition|conference/.test(t)?'venue':'other'}
+function geoRender(q){const el=$('#geoRes');if(!el||S.countryQ.trim().toLowerCase()!==q)return;const R=GEO_CACHE[q];
+ if(R==null){el.innerHTML=`<div class="sec">Addresses and places</div><p class="lede" style="padding:10px 2px;margin:0">Searching…</p>`;return}
+ GEO_RES=R;el.innerHTML=R.length?`<div class="sec">Addresses and places</div><div class="list">${R.map((n,i)=>{const v=placeScore({lon:n.lon,lat:n.lat}).v;return wm(`<button class="arow" data-geo="${i}">${v!=null?badge(v):`<span class="cc">${ico('pin')}</span>`}<div class="m"><b>${esc(n.name)}</b><span>${esc(n.addr)}</span></div>${chevSvg}</button>`,n.lon,n.lat,15.5)}).join('')}</div><p class="src">Address search: OpenStreetMap Nominatim.</p>`:''}
+function geoSearch(q){clearTimeout(GEO_T);if(q.length<3)return;if(GEO_CACHE[q]!==undefined){geoRender(q);return}GEO_CACHE[q]=null;geoRender(q);
+ GEO_T=setTimeout(async()=>{try{const j=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1&accept-language=en&q=${encodeURIComponent(q)}`).then(r=>r.json());
+  GEO_CACHE[q]=j.map(n=>{const parts=n.display_name.split(',').map(x=>x.trim());const name=n.name||parts.slice(0,2).join(' ');return{name,addr:parts.filter(x=>x!==n.name).slice(0,4).join(', '),lon:+(+n.lon).toFixed(5),lat:+(+n.lat).toFixed(5),type:geoType(n)}})}catch(e){GEO_CACHE[q]=[]}geoRender(q)},650)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-geo]');if(g){const n=GEO_RES[+g.dataset.geo];if(!n)return;GEO_TMP={id:'p'+Date.now(),name:n.name,type:n.type,lon:n.lon,lat:n.lat,addr:n.addr};openPlaceObj(GEO_TMP,true);return}
+ if(e.target.closest('[data-plsave]')&&GEO_TMP){const x=GEO_TMP;GEO_TMP=null;delete x.addr;P.places.push(x);S.wTab='places';saveP();closeTop();buildMarkers();renderTrips();notify({title:'Added to Watchlist',body:`${x.name} is now monitored. You get a notification when risk there passes ${f1(P.thr)}.`,tag:'Aware'})}});
 function searchHtml(q){const pl=PLACE_SEARCH.filter(p=>p[0].toLowerCase().includes(q));
  const cs=COUNTRIES.filter(c=>c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);const as=ALERTS.filter(a=>(a.title+' '+a.place).toLowerCase().includes(q));
  const cs2=CITY_KEYS.filter(k=>cityName(k).toLowerCase().includes(q));const ds=CITY_KEYS.flatMap(k=>Object.values(DIST(k))).filter(d=>((d.city==='PAR'&&!isArr(d)?d.name:d.full)+' '+d.note).toLowerCase().includes(q));
@@ -2710,10 +2720,11 @@ function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
 function placeAt(p,w){const i=infoAt(p.lon,p.lat);const area=i.key!=null?distScore(i.city,i.key,w):i.v;const na=ALERTS.filter(a=>!a.noMap&&(!a.city||a.win.includes(w))&&hav(p.lon,p.lat,a.lon,a.lat)<=2);const top=na.reduce((m,a)=>Math.max(m,sA(a)),0);
  return{area,top,na,v:area!=null?Math.max(area,top*0.9):top||null}}
 function persNote(){const f=[];if(P.gender==='f')f.push('women travellers');if(P.gender==='m')f.push('men at night');if(P.solo)f.push('solo or late-night movement');if(P.exp==='new')f.push('first visit');if(P.exp==='pro')f.push('experienced or trained');return f}
-function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=placeScore(p);const i=s.i;const now=placeAt(p,S.win);
+function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;openPlaceObj(p,false)}
+function openPlaceObj(p,temp){const s=placeScore(p);const i=s.i;const now=placeAt(p,S.win);
  const D=i.key!=null?DIST(i.city)[i.key]:null;const cr=D?distScore(i.city,i.key,S.win,'crime'):null,un=D?distScore(i.city,i.key,S.win,'unrest'):null;
  const drv=now.top*0.9>(now.area||0)?'alert':'area';const fc=WINDOWS.map(w=>[w.tick,placeAt(p,w.k).v]);const peak=fc.reduce((m,x)=>x[1]!=null&&x[1]>m[1]?x:m,['',-1]);const pf=persNote();
- openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}${hmap(p.lon,p.lat,14.5)}</h2><div class="sub">${esc(i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
+ openSheet(temp?'Location':PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}${hmap(p.lon,p.lat,14.5)}</h2><div class="sub">${esc(i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
  ${s.v!=null&&s.v>=P.thr?`<div class="card warn">Above your alert threshold of ${f1(P.thr)}. You will get a notification when this changes.</div>`:''}
  <div class="sec">Why ${s.v!=null?f1(s.v):'no score'}</div><div class="card why">
   ${D?`<div class="kvr"><span>Area: <b>${esc(distLabel(D))}</b></span><b style="color:${col(now.area)}">${f1(now.area)}</b></div>
@@ -2725,7 +2736,7 @@ function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=
  <div class="sec">Next 10 days</div><div class="card"><div class="tod t7">${fc.map(([l,x])=>`<div><em>${x!=null?f1(x):'–'}</em><i style="height:${((x||0)/10*70+6).toFixed(0)}px;background:${x!=null?col(x):'var(--line)'}"></i>${l}</div>`).join('')}</div>
   ${peak[1]>(now.v||0)+0.2?`<p class="src" style="margin:8px 0 0">Peaks at ${f1(peak[1])} (${esc(peak[0])}): ${(()=>{const pk=placeAt(p,WINDOWS.find(w=>w.tick===peak[0]).k);const fa=pk.na.slice().sort((a,b)=>sA(b)-sA(a))[0];return fa&&fa.score*0.9>=pk.area-0.05?esc(fa.title):peak[0]==='Tonight'?'higher night-time crime':'forecast unrest or events in the area'})()}.</p>`:''}</div>
  ${now.na.length?`<div class="sec">Alerts within 2 km</div><div class="list">${now.na.map(aRow).join('')}</div>`:''}
- <div style="margin-top:16px"><button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
+ ${temp&&p.addr?`<p class="src" style="margin-top:10px">${esc(p.addr)}</p>`:''}<div style="margin-top:16px">${temp?`<button class="btn pri press" data-plsave>${ico('plus')}Add to Watchlist</button>`:`<button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button>`}</div>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-place]');if(a){openPlace(a.dataset.place);return}
  if(e.target.closest('[data-addplace]')){openSavePlace(YOU.lon,YOU.lat);return}
  const f=e.target.closest('[data-plfly]');if(f){const p=P.places.find(x=>x.id===f.dataset.plfly);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(p.lon,p.lat,14.5),380);return}
