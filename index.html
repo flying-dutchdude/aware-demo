@@ -2166,7 +2166,7 @@ function aState(a){if(!(forYou(a)&&sA(a)>=P.thr))return'seen';const v=seenMap()[
 function markSeen(ids){const m=seenMap();ids.forEach(id=>{const a=alertById(id);if(a)m[id]=sA(a)});store.set('seen',m);alertBadge()}
 function alertBadge(){const n=relA().filter(a=>aState(a)!=='seen').length;const b=$('#abadge');if(b){b.textContent=n;b.style.display=n?'':'none'}}
 function aRow(a){const s=sA(a);const rs=aState(a);const st=rs==='upd'?'<span class="pill upd">Updated</span>':a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'';
- return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
+ return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${S.alertFilter==='places'&&S.tab==='alerts'?(()=>{const n=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).sort((x,y)=>x[1]-y[1])[0];return n?'Near '+esc(n[0].name)+' · ':''})():''}${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
 function fbox(a,label){const s=sA(a);return`<button class="fbox press" data-go="${a.id}"><div class="t"><i></i>${esc(label)}</div><div class="s" style="color:${col(s)}">${f1(s)}</div><div class="d">${esc(a.title)}</div></button>`}
 function renderNow(){const hi=hereInfo();const v=hi.v;const na=nearAlerts();
  const near=na.length?`${na.length} alert${na.length>1?'s':''} within 2 km`:'Nothing forecast within 2 km';
