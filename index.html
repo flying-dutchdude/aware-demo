@@ -629,6 +629,7 @@ html.deck .hero .mapgo.hm{border-radius:10px}
 #tabbar .sosico svg .sosf{fill:var(--pink,#ff4a79)}
 #tabbar .sosico b{display:none}
 #tabbar .sosico,#tabbar button.on .sosico{color:var(--pink,#ff4a79)}
+#tabbar .sosico svg .sost{font-size:11.2px}
 
 </style>
 </head>
@@ -697,7 +698,7 @@ html.deck .hero .mapgo.hm{border-radius:10px}
    <button data-t="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16zM10 20.5a2 2 0 0 0 4 0"/></svg><span>Alerts</span><em class="nb" id="abadge" style="font-style:normal">0</em></button>
    
    <button data-t="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg><span>Watchlist</span><em class="nb blue" id="tbadge" style="font-style:normal">0</em></button>
-   <button data-t="safety"><i class="sosico"><svg viewBox="0 0 38 30" aria-hidden="true"><defs><clipPath id="sosc"><rect x="0" y="0" width="38" height="8.4"/><rect x="0" y="21.8" width="38" height="8.2"/></clipPath></defs><g clip-path="url(#sosc)"><path transform="translate(19 15) scale(1.32) translate(-12 -12)" d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></g><text x="19" y="19.6" text-anchor="middle" class="sost sosf">SOS</text></svg></i><span>Safety</span></button>
+   <button data-t="safety"><i class="sosico"><svg viewBox="0 0 38 30" aria-hidden="true"><defs><clipPath id="sosc"><rect x="0" y="0" width="38" height="8.4"/><rect x="0" y="20.9" width="38" height="9.1"/></clipPath></defs><g clip-path="url(#sosc)"><path transform="translate(19 15) scale(1.32) translate(-12 -12)" d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></g><text x="19" y="18.7" text-anchor="middle" class="sost sosf">SOS</text></svg></i><span>Safety</span></button>
   </nav>
   <button id="searchBtn" class="glass circle press" aria-label="Explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <div id="toast" class="glass reg" role="status"></div>
@@ -2077,10 +2078,11 @@ let LAB_LO=null;
 /* context: what is under the map centre */
 let CTX=null;
 function contextAt(lng,lat,z){if(z>=9){for(const city of CITY_KEYS)for(const d of Object.values(DIST(city)))if(inRing(lng,lat,d.ring))return{type:'d',city,key:d.key,title:d.full,sub:cityName(city)+' · '+winLabel(S.win),v:distScore(city,d.key)}}
- if(COUNTRY_GEO&&z>=2.5){for(const g of COUNTRY_GEO){const[a,b,c,d]=g.bb;if(lng<a||lng>c||lat<b||lat>d)continue;if(g.polys.some(p=>inRing(lng,lat,p[0])&&!p.slice(1).some(h=>inRing(lng,lat,h)))){const C=COUNTRIES.find(x=>x.cc===g.cc);return{type:'c',cc:C.cc,title:C.name,sub:'Country profile · '+C.eiu[1],v:sC(C)}}}}
+ if(COUNTRY_GEO&&z>=2.5){for(const g of COUNTRY_GEO){const[a,b,c,d]=g.bb;if(lng<a||lng>c||lat<b||lat>d)continue;if(g.polys.some(p=>inRing(lng,lat,p[0])&&!p.slice(1).some(h=>inRing(lng,lat,h)))){const C=COUNTRIES.find(x=>x.cc===g.cc);return{type:'c',cc:C.cc,title:C.name,sub:'Country profile · '+(C.eiu?C.eiu[1]:C.fhs?C.fhs+' (Freedom House)':C.region),v:sC(C)}}}}
  const inView=ALERTS.filter(a=>!a.noMap&&MAP.getBounds().contains([a.lon,a.lat]));
  return{type:'w',title:z<3?'World':'This area',sub:inView.length+' alert'+(inView.length===1?'':'s')+' in view',v:inView.length?Math.max(...inView.map(sA)):null}}
-function onMove(){if(!MAP)return;const c=MAP.getCenter();CTX=contextAt(c.lng,c.lat,MAP.getZoom());const el=$('#ctxBtn');
+function onMove(){try{onMove_()}catch(e){console.warn('onMove',e)}}
+function onMove_(){if(!MAP)return;const c=MAP.getCenter();CTX=contextAt(c.lng,c.lat,MAP.getZoom());const el=$('#ctxBtn');
  el.innerHTML=`<span class="t"><b>${esc(CTX.title)}</b><small>${esc(CTX.sub)}</small></span>${CTX.v!=null?`<span class="sc" style="background:${col(CTX.v)}">${f1(CTX.v)}</span>`:''}`;renderInView()}
 $('#legend').addEventListener('click',e=>{e.stopPropagation();$('#legend').classList.toggle('open')});
 $('#ctxBtn').addEventListener('click',()=>{if(!CTX)return;if(CTX.type==='d')openDistrict(CTX.city,CTX.key);else if(CTX.type==='c')openCountry(CTX.cc);else{setDetent(2)}});
