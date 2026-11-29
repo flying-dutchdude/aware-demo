@@ -601,6 +601,7 @@ html.deck .sos-hold{border-radius:14px;background:var(--pink);box-shadow:none}
 .sos-live-h i{width:10px;height:10px;border-radius:50%;background:#ff3b5c;animation:cipulse 1.2s ease-in-out infinite}
 .sos-live span{color:var(--ink2);font-size:13.5px;line-height:1.35;display:block}
 .sos-live .btn{margin:12px 0 0}
+.emc{margin-bottom:12px}
 
 </style>
 </head>
@@ -2509,7 +2510,7 @@ function renderSafety(force){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.
  ${SOS_ON?`<div class="card sos-live"><div class="sos-live-h"><i></i><b>SOS active since ${hm(new Date(SOS_ON))}</b></div><span>Your security team has your live position and will call you within 2 minutes. Your location is shared until you cancel.</span>
   <button class="btn sec press" id="sosCancel">Cancel SOS</button></div>`
  :`<button class="sos-hold" id="sosHold" aria-label="SOS: press and hold for 2 seconds"><i class="fill"></i><b>SOS</b><span>Press and hold for 2 seconds</span></button>`}
- <p class="src" style="text-align:center;margin-top:-2px">SOS alerts your security team, shares your live position and starts a call to ${esc(num||'112')}.</p>
+ ${SOS_ON?'':`<p class="src" style="text-align:center;margin-top:-2px">SOS alerts your security team, shares your live position and starts a call to ${esc(num||'112')}.</p>`}
  <div class="sec">Check-in</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button>
  <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button><button class="btn sec press" id="msgTeam">${ico('msg')}Message security team</button>
  <div class="sec">Nearest hospitals</div><div class="list" id="safeHosp"><p class="lede" style="padding:14px;margin:0">Looking up hospitals near you…</p></div>
