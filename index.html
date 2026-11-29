@@ -2655,11 +2655,23 @@ function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){type=b.dataset.pt;$$('[data-pt]',sh).forEach(x=>x.classList.toggle('on',x===b))}});
   $('#plsave',sh).addEventListener('click',()=>{const n=$('#plname',sh).value.trim()||PTYPES[type][0];P.places.push({id:'p'+Date.now(),name:n,type,lon:+lon.toFixed(5),lat:+lat.toFixed(5)});S.wTab='places';saveP();closeTop();buildMarkers();renderNow();renderTrips();
    notify({title:'Place saved',body:`${n} is now on your watch list.`,tag:'Aware'})});setTimeout(()=>$('#plname',sh).focus(),350)})}
-function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=placeScore(p);
- openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}${hmap(p.lon,p.lat,14.5)}</h2><div class="sub">${esc(s.i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
+function placeAt(p,w){const i=infoAt(p.lon,p.lat);const area=i.key!=null?distScore(i.city,i.key,w):i.v;const na=ALERTS.filter(a=>!a.noMap&&(!a.city||a.win.includes(w))&&hav(p.lon,p.lat,a.lon,a.lat)<=2);const top=na.reduce((m,a)=>Math.max(m,sA(a)),0);
+ return{area,top,na,v:area!=null?Math.max(area,top*0.9):top||null}}
+function persNote(){const f=[];if(P.gender==='f')f.push('women travellers');if(P.gender==='m')f.push('men at night');if(P.solo)f.push('solo or late-night movement');if(P.exp==='new')f.push('first visit');if(P.exp==='pro')f.push('experienced or trained');return f}
+function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=placeScore(p);const i=s.i;const now=placeAt(p,S.win);
+ const D=i.key!=null?DIST(i.city)[i.key]:null;const cr=D?distScore(i.city,i.key,S.win,'crime'):null,un=D?distScore(i.city,i.key,S.win,'unrest'):null;
+ const drv=now.top*0.9>(now.area||0)?'alert':'area';const fc=WINDOWS.map(w=>[w.tick,placeAt(p,w.k).v]);const peak=fc.reduce((m,x)=>x[1]!=null&&x[1]>m[1]?x:m,['',-1]);const pf=persNote();
+ openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}${hmap(p.lon,p.lat,14.5)}</h2><div class="sub">${esc(i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
  ${s.v!=null&&s.v>=P.thr?`<div class="card warn">Above your alert threshold of ${f1(P.thr)}. You will get a notification when this changes.</div>`:''}
- ${s.na.length?`<div class="sec">Alerts within 2 km</div><div class="list">${s.na.map(aRow).join('')}</div>`:'<p class="lede">No alerts within 2 km for this time window.</p>'}
- <div style="margin-top:16px"><button class="btn pri press" data-plfly="${p.id}">${ico('map')}Show on map</button>${s.i.city?`<button class="btn sec press" data-city="${s.i.city}">${esc(cityName(s.i.city))} city report</button>`:''}<button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
+ <div class="sec">Why ${s.v!=null?f1(s.v):'no score'}</div><div class="card why">
+  ${D?`<div class="kvr"><span>Area: <b>${esc(distLabel(D))}</b></span><b style="color:${col(now.area)}">${f1(now.area)}</b></div>
+  <div class="kv" style="margin:8px 0 6px"><div><small>Crime</small><b style="color:${col(cr)}">${f1(cr)}</b></div><div><small>Civil unrest</small><b style="color:${col(un)}">${f1(un)}</b></div><div><small>Alerts within 2 km</small><b>${now.na.length}</b></div></div>
+  <p class="p" style="margin:6px 0">${esc(D.note)}</p>`:i.country?`<div class="kvr"><span>No district report here. Country level: <b>${esc(i.title)}</b></span><b style="color:${col(i.v)}">${f1(i.v)}</b></div>`:`<div class="kvr"><span>No district or country data for this spot.</span></div>`}
+  <p class="src" style="margin:8px 0 0">${s.v==null?'':drv==='alert'?`Driven by a nearby alert: the score is the highest of the area risk and 90% of the strongest alert within 2 km.`:`Driven by the area itself: no nearby alert scores higher than the local crime and unrest level.`}${pf.length?` Personalised for ${esc(pf.join(', '))}.`:''}</p></div>
+ <div class="sec">Next 10 days</div><div class="card"><div class="tod">${fc.map(([l,x])=>`<div><em>${x!=null?f1(x):'–'}</em><i style="height:${((x||0)/10*70+6).toFixed(0)}px;background:${x!=null?col(x):'var(--line)'}"></i>${l}</div>`).join('')}</div>
+  ${peak[1]>(now.v||0)+0.2?`<p class="src" style="margin:8px 0 0">Peaks at ${f1(peak[1])} (${esc(peak[0])}). ${placeAt(p,WINDOWS.find(w=>w.tick===peak[0]).k).na.filter(a=>a.win&&a.status==='Forecast').map(a=>esc(a.title)).slice(0,1).join('')}</p>`:''}</div>
+ ${now.na.length?`<div class="sec">Alerts within 2 km</div><div class="list">${now.na.map(aRow).join('')}</div>`:''}
+ <div style="margin-top:16px">${i.city?`<button class="btn sec press" data-city="${i.city}">${esc(cityName(i.city))} city report</button>`:''}<button class="btn sec press" data-pldel="${p.id}">${ico('trash')}Remove place</button></div>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-place]');if(a){openPlace(a.dataset.place);return}
  if(e.target.closest('[data-addplace]')){openSavePlace(YOU.lon,YOU.lat);return}
  const f=e.target.closest('[data-plfly]');if(f){const p=P.places.find(x=>x.id===f.dataset.plfly);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(p.lon,p.lat,14.5),380);return}
