@@ -577,6 +577,8 @@ html.deck .btn.sos-big{border-radius:14px}
 #tabbar button.ci-on::after,#tabbar button.ci-miss::after{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--cyan,#5cd8f7);box-shadow:0 0 0 2px rgba(6,26,34,.9)}
 #tabbar button.ci-miss::after{background:var(--r4,#ff453a);animation:cipulse 1.2s ease-in-out infinite}
 @keyframes cipulse{50%{transform:scale(1.35)}}
+.tog.pf .pfc{margin:10px 0 2px;padding:0;flex-wrap:wrap;overflow:visible;gap:6px}
+.tog.pf .pfc .chip{flex:none}
 
 </style>
 </head>
@@ -1855,7 +1857,13 @@ const chevSvg=`<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentC
 /* ---------- profile + personalisation ---------- */
 const ROLES={business:['Business traveller','Meetings, offices, hotels','brief'],aircrew:['Aircrew','Layovers, airports, crew hotels','plane'],field:['Field engineer','Sites, ports, remote locations','wrench'],security:['Security & defence','Sensitive sectors and facilities','shield']};
 const NATS={NL:'Netherlands',US:'United States',GB:'United Kingdom',DE:'Germany',FR:'France'};
-const DEFP={role:'business',nat:'NL',lgbtq:false,solo:false,thr:4,done:false};
+const DEFP={role:'business',nat:'NL',lgbtq:false,solo:false,gender:'na',exp:'some',vip:false,drive:false,thr:4,done:false};
+const PF={gender:['Gender',[['f','Female'],['m','Male'],['na','Prefer not to say']],'Women face more harassment and sexual violence, especially at night; men are more often victims of street violence.'],
+ exp:['Experience and training',[['new','First visit'],['some','Some experience'],['pro','Experienced or trained']],'Self-defence or hostile-environment training counts. Changes petty-crime weighting and advice; never lowers terror, unrest or conflict risk.']};
+const pfHtml=k=>{const[t,opts,sub]=PF[k];return`<div class="tog pf" style="display:block"><div><b>${t}</b><span>${sub}</span></div><div class="chips pfc">${opts.map(([v,l])=>`<button class="chip${P[k]===v?' on':''}" data-pf="${k}" data-v="${v}">${l}</button>`).join('')}</div></div>`};
+const PF_TOG=[['vip','High-profile role','Senior executive, public figure or visibly wealthy: kidnap and targeting risk'],['drive','Driving yourself','Self-drive or rental car instead of a driver or taxi: carjacking and road risk']];
+const pfTogHtml=()=>PF_TOG.map(([k,t,sub])=>`<div class="tog"><div><b>${t}</b><span>${sub}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('');
+function pfClick(e,root){const b=e.target.closest('[data-pf]');if(!b)return false;P[b.dataset.pf]=b.dataset.v;$$(`[data-pf="${b.dataset.pf}"]`,root).forEach(x=>x.classList.toggle('on',x===b));return true}
 let P=Object.assign({},DEFP,store.get('profile',{}));
 const saveP=()=>store.set('profile',P);
 function adjA(a){const adj=[];
@@ -1864,6 +1872,12 @@ function adjA(a){const adj=[];
  if(P.role==='security'&&a.tags.includes('defence'))adj.push(['Security & defence role',0.6]);
  if(P.role==='field'&&a.tags.includes('maritime'))adj.push(['Field operations near ports',0.3]);
  if(P.solo&&a.tags.includes('night'))adj.push(['Solo or late-night movement',0.4]);
+ if(P.gender==='f'&&(a.tags.includes('night')||a.cat==='crime'))adj.push(['Women travellers: harassment and night-time risk',a.tags.includes('night')?0.4:0.2]);
+ if(P.gender==='m'&&a.tags.includes('night')&&a.cat==='crime')adj.push(['Men: street violence at night',0.2]);
+ if(P.exp==='new'&&a.cat==='crime')adj.push(['First visit: scams and petty theft',0.2]);
+ if(P.exp==='pro'&&a.cat==='crime')adj.push(['Experienced or trained',-0.2]);
+ if(P.vip&&(a.cat==='terror'||a.cat==='crime'||a.cat==='conflict'))adj.push(['High-profile: targeting risk',0.3]);
+ if(P.drive&&/hijack|carjack|road|traffic|blockade/i.test(a.title+' '+(a.summary||'')))adj.push(['Driving yourself',0.3]);
  return{s:clamp(a.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sA=a=>adjA(a).s;
 function forYou(a){return a.city==='AMS'||a.tags.includes('trip')||a.tags.includes('trip2')||a.cc==='NL'||(P.role==='aircrew'&&a.tags.includes('aircrew'))||(P.nat==='US'&&a.tags.includes('us'))||(P.role==='security'&&a.tags.includes('defence'))||(P.role==='field'&&a.tags.includes('maritime'))}
@@ -1871,6 +1885,12 @@ function adjC(c){const adj=[];
  if(P.lgbtq){let d=(c.s[7]-c.score)*0.25;if(d<0)d=Math.max(d*0.4,-0.4);if(Math.abs(d)>=0.1)adj.push([d>0?'LGBTQ+ legal and social risk':'Strong LGBTQ+ protections',d])}
  if(P.nat==='US'&&['AE','IL','EG'].includes(c.cc))adj.push(['US citizen: anti-US targeting',0.3]);
  if(P.solo){const d=(c.s[1]-c.score)*0.12;if(d>=0.1)adj.push(['Solo or late-night movement',d])}
+ if(P.gender==='f'){const d=Math.max(0.1,(c.s[7]*0.6+c.s[1]*0.4-c.score)*0.2);adj.push(['Women travellers: legal, social and night-time risk',Math.min(d,0.8)])}
+ if(P.gender==='m'&&c.s[1]>=6)adj.push(['Men: street violence',0.1]);
+ if(P.exp==='new'){const d=Math.min(0.3,c.s[1]*0.04);if(d>=0.1)adj.push(['First visit: scams and petty theft',d])}
+ if(P.exp==='pro'){const d=Math.min(0.3,c.s[1]*0.03);if(d>=0.1)adj.push(['Experienced or trained',-d])}
+ if(P.vip&&c.s[1]>=5.5)adj.push(['High-profile: kidnap and targeted crime',Math.min(0.6,(c.s[1]-5)*0.15)]);
+ if(P.drive&&c.s[1]>=6)adj.push(['Driving yourself: carjacking and road risk',0.2]);
  return{s:clamp(c.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sC=c=>adjC(c).s;
 const adjBox=(base,o)=>o.adj.length?`<div class="adj">Personalised for you: <b>${f1(base)} → ${f1(o.s)}</b><br>${o.adj.map(x=>`${x[1]>0?'+':'−'}${f1(Math.abs(x[1]))} ${esc(x[0])}`).join(' · ')}</div>`:'';
@@ -1904,7 +1924,7 @@ function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){co
 /* ---------- state ---------- */
 const S={tab:'now',win:'now',layer:'all',cLayer:true,sel:null,alertFilter:'you',countrySort:'risk',countryQ:''};
 function distScore(city,key,win=S.win,layer=S.layer){const D=DIST(city)[key];
- let c=D.c+(win==='tonight'?D.n:(win==='d2'||win==='d3'||win==='d10')?D.n*.35:0)+(P.solo&&win==='tonight'?0.4:0);
+ let c=D.c+(win==='tonight'?D.n:(win==='d2'||win==='d3'||win==='d10')?D.n*.35:0)+(P.solo&&win==='tonight'?0.4:0)+(P.gender==='f'?(win==='tonight'?0.2+D.n*0.3:0.1):0)+(P.gender==='m'&&win==='tonight'?D.n*0.1:0)+(P.exp==='new'?0.2:P.exp==='pro'?-0.2:0);
  let u=D.u;EVENTS.forEach(e=>{if(e.city===city&&e.win===win&&e.d[key]!=null)u=Math.max(u,e.d[key])});
  c=clamp(c,0,10);u=clamp(u,0,10);return layer==='crime'?c:layer==='unrest'?u:Math.max(c,u)}
 const winLabel=k=>WINDOWS.find(w=>w.k===k).label;
@@ -2191,9 +2211,10 @@ function profileHtml(){return`<div class="hero"><div class="circle glass" style=
  <div class="selrow"><div><b>Nationality</b></div><select id="pnat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="tog"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes in country scores</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
  <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div>
+ ${pfHtml('gender')}${pfHtml('exp')}${pfTogHtml()}
  <div class="tog" style="display:block"><div style="display:flex;justify-content:space-between"><b>Alert threshold</b><b id="thrv">${f1(P.thr)}</b></div><span style="color:var(--ink3);font-size:12.5px">Only alerts at or above this RiskScore reach “For you”</span><input type="range" class="range" id="pthr" min="2" max="7" step="0.5" value="${P.thr}"></div></div>
  <div class="priv">${ico('lock')}<span>Stored on this device only. Used to rank relevance for you, never to profile you. EU-hosted in production.</span></div>`}
-function bindProfile(sh){sh.addEventListener('click',e=>{const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',sh).forEach(x=>x.classList.toggle('on',x===r));changed()}
+function bindProfile(sh){sh.addEventListener('click',e=>{if(pfClick(e,sh)){changed();return}const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',sh).forEach(x=>x.classList.toggle('on',x===r));changed()}
   const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw]);changed()}});
  const n=$('#pnat',sh);if(n)n.addEventListener('change',()=>{P.nat=n.value;changed()});
  const t=$('#pthr',sh);if(t)t.addEventListener('input',()=>{P.thr=+t.value;$('#thrv',sh).textContent=f1(P.thr);changed()})}
@@ -2252,12 +2273,15 @@ function showOnb(step){ONB.classList.add('on');
  <div class="st${step===1?' on':''}"><h1>What brings you on location?</h1><p class="lead">Your role decides which threats matter most.</p>${Object.entries(ROLES).map(([k,[t,s,i]])=>`<button class="opt${P.role===k?' on':''}" data-role="${k}"><span class="oi">${ico(i)}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}<div class="grow"></div><button class="btn pri press" data-on="2">Continue</button></div>
  <div class="st${step===2?' on':''}"><h1>Make it personal</h1><p class="lead">Risk is not the same for everyone. Add what is relevant to you.</p><div class="card">
   <div class="selrow"><div><b>Nationality</b></div><select id="onat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
-  <div class="tog"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
-  <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div></div>
-  <div class="priv">${ico('lock')}<span>Stored on this device only. Used to rank relevance for you, never to profile you.</span></div><div class="grow"></div><button class="btn pri press" data-on="done">Start Aware</button></div>
- <div class="dots">${[0,1,2].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
+  ${pfHtml('gender')}${pfHtml('exp')}</div>
+  <div class="priv">${ico('lock')}<span>Stored on this device only. Every field is optional. Used to rank relevance for you, never to profile you.</span></div><div class="grow"></div><button class="btn pri press" data-on="3">Continue</button></div>
+ <div class="st${step===3?' on':''}"><h1>How you move</h1><p class="lead">These change which risks Aware weighs more heavily for you. Switch on only what applies.</p><div class="card">
+  <div class="tog" style="border:0"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
+  <div class="tog"><div><b>Solo or late-night movement</b><span>Raise night-time crime weighting</span></div><button class="sw${P.solo?' on':''}" data-sw="solo" aria-label="Solo or late-night movement"></button></div>${pfTogHtml()}</div>
+  <div class="priv">${ico('lock')}<span>You can change all of this later in your profile.</span></div><div class="grow"></div><button class="btn pri press" data-on="done">Start Aware</button></div>
+ <div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
  $('#oskip').addEventListener('click',finishOnb)}
-ONB.addEventListener('click',e=>{const n=e.target.closest('[data-on]');if(n){if(n.dataset.on==='done')finishOnb();else showOnb(+n.dataset.on);return}
+ONB.addEventListener('click',e=>{const n=e.target.closest('[data-on]');if(n){if(n.dataset.on==='done')finishOnb();else showOnb(+n.dataset.on);return}if(pfClick(e,ONB))return;
  const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',ONB).forEach(x=>x.classList.toggle('on',x===r))}
  const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw])}});
 ONB.addEventListener('change',e=>{if(e.target.id==='onat')P.nat=e.target.value});
