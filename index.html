@@ -715,6 +715,29 @@ html.deck .aacts button{border-radius:8px}
 .sgv b{font:800 24px/1.1 var(--disp)}.sgv span{grid-column:1;font-size:13.5px;color:var(--ink2)}.sgv em{grid-column:2;grid-row:1/3;font:700 20px var(--disp);font-style:normal;opacity:.8}
 .sgv.go{background:rgba(127,214,106,.13);border-color:#7fd66a}.sgv.care{background:rgba(230,212,60,.13);border-color:#e6d43c}.sgv.recon{background:rgba(255,150,60,.14);border-color:#ff963c}.sgv.no{background:rgba(255,74,90,.15);border-color:#ff4a5a}
 #exTry{align-items:center;flex-wrap:wrap;overflow:visible}.chl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 2px 0 4px}
+/* v30: report a situation */
+.btn.rep-btn{background:linear-gradient(180deg,#ffa24a,#e8711c);color:#1a0f05;border:0;font-weight:700;box-shadow:0 6px 18px rgba(232,113,28,.3);margin-top:14px}
+.btn.rep-btn svg{stroke:#1a0f05}
+.brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16);color:#ffa24a}
+.rp-danger{border:1px solid rgba(255,74,121,.35);background:rgba(255,74,121,.08);border-radius:16px;padding:12px 14px;margin:4px 0 6px}
+.rp-danger b{display:block;font-size:15px}.rp-danger span{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.rp-dbtns{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:10px}.rp-dbtns .btn{margin:0;min-height:42px}
+.rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rp-cat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:500 12px/1.2 var(--ui,inherit);text-align:center;min-height:84px;cursor:pointer}
+.rp-cat svg{width:24px;height:24px;color:#ffa24a}
+.rp-cat.on{border-color:#ffa24a;background:rgba(255,162,74,.14);box-shadow:0 0 0 1px #ffa24a inset}
+.rp-loc{padding:12px 14px}.rp-here{display:flex;gap:10px;align-items:flex-start}.rp-here svg{width:20px;height:20px;flex:none;color:var(--cyan);margin-top:2px}
+.rp-here b{display:block;font-size:15px}.rp-here small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.rp-lab{font-size:12px;color:var(--ink2);margin:12px 0 6px}
+.rp-chips{flex-wrap:wrap;padding:0;margin:0;gap:6px}.rp-chips .chip.on{background:#ffa24a;color:#1a0f05;border-color:#ffa24a}.rp-chips .chip:disabled{opacity:.35}
+.rp-when button{font-size:12.5px}
+.rp-text{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:400 15px/1.4 inherit;padding:10px 12px;resize:none;font-family:inherit}
+#rpPhoto.on{border-color:#ffa24a;color:#ffa24a}
+.btn.rp-send:disabled{opacity:.4;filter:grayscale(.6)}
+.rp-row .rp-ic{width:36px;height:36px;border-radius:12px;background:rgba(255,162,74,.14);display:grid;place-items:center;flex:none}.rp-row .rp-ic svg{width:20px;height:20px;color:#ffa24a}
+.rp-row.sel{background:rgba(255,255,255,.06)}
+.rp-st{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}.rp-st.v1{background:rgba(64,214,140,.16);color:#5be3a0}.rp-st.v3{background:rgba(255,162,74,.16);color:#ffb366}
+.rp-json{margin-top:10px}.rp-json summary{cursor:pointer;color:var(--ink2);font-size:13px}.rp-json pre{font-size:11px;line-height:1.35;background:rgba(0,0,0,.3);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap;color:var(--ink2)}
 
 </style>
 </head>
@@ -2348,7 +2371,7 @@ function adjA(a){const adj=[];
  if(P.drive&&/hijack|carjack|road|traffic|blockade/i.test(a.title+' '+(a.summary||'')))adj.push(['Driving yourself',0.3]);
  return{s:clamp(a.score+adj.reduce((t,x)=>t+x[1],0),0,10),adj}}
 const sA=a=>adjA(a).s;
-function forYou(a){return nearPlace(a)||a.city==='AMS'||a.tags.includes('trip')||a.tags.includes('trip2')||a.cc==='NL'||(P.role==='aircrew'&&a.tags.includes('aircrew'))||(P.nat==='US'&&a.tags.includes('us'))||(P.sector==='defence'&&a.tags.includes('defence'))||(P.role==='field'&&a.tags.includes('maritime'))}
+function forYou(a){return !!a.mine||nearPlace(a)||a.city==='AMS'||a.tags.includes('trip')||a.tags.includes('trip2')||a.cc==='NL'||(P.role==='aircrew'&&a.tags.includes('aircrew'))||(P.nat==='US'&&a.tags.includes('us'))||(P.sector==='defence'&&a.tags.includes('defence'))||(P.role==='field'&&a.tags.includes('maritime'))}
 function adjC(c){const adj=[];
  if(P.lgbtq){let d=(c.s[7]-c.score)*0.25;if(d<0)d=Math.max(d*0.4,-0.4);if(Math.abs(d)>=0.1)adj.push([d>0?'LGBTQ+ legal and social risk':'Strong LGBTQ+ protections',d])}
  if(P.nat==='US'&&['AE','IL','EG'].includes(c.cc))adj.push(['US citizen: anti-US targeting',0.3]);
@@ -2487,8 +2510,8 @@ function youPill(){const el=$('#ctxBtn');if(!el)return;const hi=hereInfo();const
 $('#legend').addEventListener('click',e=>{e.stopPropagation();$('#legend').classList.toggle('open')});
 $('#ctxBtn').addEventListener('click',()=>{closeAll();flyTo(YOU.lon,YOU.lat,Math.max(MAP?MAP.getZoom():13,13.5))});
 function onMapClick(e){if(!MAPREADY)return;if(LP_SUPPRESS){LP_SUPPRESS=false;return}if(LP_MK){hideLP();return}const z=MAP.getZoom();
- if(z>=9){const f=MAP.queryRenderedFeatures(e.point,{layers:['d-fill']})[0];if(f){const p=f.properties;selectDistrict(p.fid);openDistrict(p.city,keyOf(p.city,p.key));return}}
- if(z<7&&S.cLayer){const f=MAP.queryRenderedFeatures(e.point,{layers:['c-fill']})[0];if(f){openCountry(f.properties.cc);return}}}
+ if(z>=9){const f=MAP.queryRenderedFeatures(e.point,{layers:['d-fill']})[0];if(f)selectDistrict(f.properties.fid)}
+ FLYING=true;MAP.easeTo({center:e.lngLat,duration:650,essential:true});MAP.once('moveend',()=>{FLYING=false;applyPadding();onMove()})}
 function selectDistrict(fid){if(MAPREADY)MAP.setFilter('d-sel',['==',['get','fid'],fid==null?-1:fid])}
 function flyTo(lon,lat,z){if(!MAP)return;FLYING=true;MAP.flyTo({center:[lon,lat],zoom:z,duration:1800,essential:true});MAP.once('moveend',()=>{FLYING=false;applyPadding()})}let FLYING=false;
 function applyPadding(){if(!MAP||FLYING)return;const top=($('#v-now .mtop').offsetTop||0)+124;const vis=BS.offsetHeight-(sheetY||0);MAP.setPadding({top,bottom:Math.max(0,Math.min(vis,BS.offsetHeight*0.5)),left:0,right:0})}
@@ -2538,6 +2561,7 @@ function renderNow(){youPill();const youMode=isYouCtx(CTX);let h='';
   if(v!=null)h+=`<div class="sec">Next 10 days</div><div class="card">${stripHtml(fc)}</div>`;
   if(na.length)h+=`<div class="sec">Alerts within 2 km</div><div class="list">${na.sort((a,b)=>sA(b)-sA(a)).map(aRow).join('')}</div>`;
   h+=`<button class="brf-row press" data-brief><span class="brf-ic">${ico('spark')}</span><span><b>Daily briefing</b><small>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · your position, places and trips</small></span>${chevSvg}</button>`;
+  h+=`<button class="brf-row press rp-here-row" data-report><span class="brf-ic rp">${ico('flag')}</span><span><b>Report something here</b><small>Suspicious behaviour, theft, protest, outage…</small></span>${chevSvg}</button>`;
   const nt=allTrips().map(t=>[t,tripFrom(t)]).filter(x=>x[1]==null||x[1]>=0).sort((a,b)=>(a[1]??99)-(b[1]??99))[0];
   if(nt){const[t,d]=nt;h+=`<button class="arow nexttrip" data-tab="trips" data-tripsel="${t.id}">${badge(t.score)}<div class="m"><b>Next trip: ${esc(t.title)}</b><span>${d!=null?(d<=0?'Now':d===1?'Tomorrow':'In '+d+' days')+' · ':''}${esc(t.dates)}</span></div>${chevSvg}</button>`}}
  else{const c=CTX;const isD=c.type==='d',isC=c.type==='c';const D=isD?DIST(c.city)[c.key]:null;const C=isC?COUNTRIES.find(x=>x.cc===c.cc):null;
@@ -2773,6 +2797,7 @@ function demoHtml(){return`<img src="${LOGO_FULL}" alt="Manukai" style="width:22
  <div class="sec">Simulate</div><button class="btn pri press" id="simBtn">${ico('bell')}Live forecast alert</button><button class="btn sec press" data-sim="incident">${ico('shield')}Incident near you: “Are you safe?”</button><button class="btn sec press" data-sim="pretrip">${ico('brief')}Pre-trip briefing (72 h)</button><button class="btn sec press" data-sim="arrive">${ico('plane')}Arrival briefing in Dubai</button>
  <button class="btn sec press" data-fb="General">${ico('msg')}Give feedback</button>
  ${locHtml()}
+ ${offlineHtml()}
  <div class="sec">Look</div><div class="seg look-seg"><button data-look="deck" class="${LOOK==='deck'?'on':''}">Manukai</button><button data-look="glass" class="${LOOK==='glass'?'on':''}">Liquid Glass</button></div>
  <button class="btn sec press" id="restartBtn">Restart onboarding</button>${HIDDEN_TRIPS.length?`<button class="btn sec press" id="restoreTrips">Restore demo trips</button>`:''}
  <div class="sec">Feedback collected on this device<a id="copyFb">${fbLog.length?'Copy all':''}</a></div>
@@ -3042,6 +3067,7 @@ function renderSafety(force){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.
   <button class="btn sec press" id="sosCancel">Cancel SOS</button></div>`
  :`<button class="sos-hold" id="sosHold" aria-label="SOS: press and hold for 2 seconds"><i class="fill"></i><b>SOS</b><span>Press and hold for 2 seconds</span></button>`}
  ${SOS_ON?'':`<p class="src" style="text-align:center;margin-top:-2px">SOS alerts your security team, shares your live position and starts a call to ${esc(num||'112')}.</p>`}
+ ${reportHtml()}
  <div class="sec">Check-in</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button>
  <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button><button class="btn sec press" data-chat="">${ico('msg')}Talk to an analyst</button>
  ${shareHtml()}
@@ -3157,7 +3183,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 /* ================= v29: CEO review round ================= */
 /* --- why is this for me --- */
 function tripOf(a){return allTrips().find(t=>t.items&&t.items.some(it=>it.ref===a.id))||(a.tags.includes('trip')?TRIPS.find(x=>x.id==='paris'):a.tags.includes('trip2')?TRIPS.find(x=>x.id==='dubai'):null)}
-function whyYou(a){const np=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).filter(x=>x[1]<=2&&!a.noMap).sort((x,y)=>x[1]-y[1])[0];if(np)return 'Near '+np[0].name;
+function whyYou(a){if(a.mine)return 'Your report';const np=(P.places||[]).map(p=>[p,hav(p.lon,p.lat,a.lon,a.lat)]).filter(x=>x[1]<=2&&!a.noMap).sort((x,y)=>x[1]-y[1])[0];if(np)return 'Near '+np[0].name;
  const t=tripOf(a);if(t&&!HIDDEN_TRIPS.includes(t.id))return 'Your '+t.title+' trip · '+String(t.dates).split('–')[0].trim();
  if(P.role==='aircrew'&&a.tags.includes('aircrew'))return 'Aircrew';if(P.nat==='US'&&a.tags.includes('us'))return 'US citizen';if(P.sector==='defence'&&a.tags.includes('defence'))return 'Your employer';
  const h=hereInfo();if(!a.noMap&&hav(YOU.lon,YOU.lat,a.lon,a.lat)<=2)return 'Near you';if(a.city&&h.city===a.city)return 'Your city · '+cityName(a.city);if(a.cc==='NL'||a.city==='AMS')return 'Your home country';return 'Your profile'}
@@ -3255,6 +3281,114 @@ let RECENT=store.get('recent',[]);
 function track(label,q){RECENT=[q,...RECENT.filter(x=>x!==q)].slice(0,4);store.set('recent',RECENT)}
 {const oc=openCity,oco=openCountry;openCity=function(k){if(CITY_INFO[k])track(k,cityName(k));return oc.apply(this,arguments)};openCountry=function(cc){const C=COUNTRIES.find(x=>x.cc===cc);if(C)track(cc,C.name);return oco.apply(this,arguments)}}
 function exChips(){const el=$('#exTry');if(!el)return;const tr=allTrips().map(t=>t.title);const rc=RECENT.filter(x=>!tr.includes(x));el.innerHTML=(tr.length?`<span class="chl">Your trips</span>`+tr.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')+(rc.length?`<span class="chl">Recent</span>`+rc.map(x=>`<button class="chip" data-sq="${esc(x)}">${esc(x)}</button>`).join(''):'')}
+
+/* ===== v30: Report a situation + offline ===== */
+Object.assign(IC,{
+ flag:'<path d="M5 21V4M5 4h11l-2.2 4L16 12H5"/>',
+ bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+ bag:'<rect x="5" y="8" width="14" height="12" rx="2.5"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+ wave:'<path d="M3 16c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.2-2 4.5-2 2.3 2 4.5 2M3 20c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.2-2 4.5-2 2.3 2 4.5 2M7 11l5-7 5 7"/>',
+ cam:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
+ fire:'<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.7-8.8 2 1.3 3 3 3.1 4.6 1-.8 1.6-2 1.7-3.4 2.6 2.1 4.5 4.6 4.5 7.6 0 3.6-2.6 6.2-6.5 6.2z"/>',
+ cloud:'<path d="M7 18h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18z"/>'
+});
+CATS.hazard={label:'Natural hazard',icon:'wave'};CATS.outage={label:'Outage',icon:'bolt'};CATS.report={label:'Community report',icon:'flag'};
+const RCATS=[
+ ['susp','Suspicious behaviour','eye','street','terror',4.2],
+ ['bag','Unattended bag or object','bag','street','terror',4.6],
+ ['theft','Theft or robbery','hand','nbh','crime',4.0],
+ ['assault','Assault or harassment','person','nbh','crime',4.8],
+ ['protest','Protest or crowd building','megaphone','nbh','unrest',4.4],
+ ['cordon','Police cordon or roadblock','shield','street','unrest',3.8],
+ ['fire','Fire, explosion or gunshots','fire','nbh','terror',6.2],
+ ['drone','Drone sighting','radar','city','hybrid',4.4],
+ ['follow','Being followed or watched','target','street','hybrid',4.6],
+ ['outage','Outage: power, mobile or transport','bolt','city','outage',3.6],
+ ['hazard','Natural hazard','wave','region','hazard',4.8],
+ ['other','Something else','flag','street','report',3.4]];
+const RSCOPES=[['street','Street'],['nbh','Neighbourhood'],['city','City'],['region','Region'],['country','Country']];
+const RWHEN=[['now','Happening now'],['hour','In the last hour'],['today','Earlier today']];
+const RADV={terror:['Move away from the area and keep others back','Follow instructions from police and security staff'],crime:['Stay in busy, well-lit places','Keep valuables out of sight and your phone charged'],unrest:['Avoid the area and allow extra travel time','Do not film or engage with crowds or police lines'],hybrid:['Do not approach or photograph military or security sites','Report anything further to your security team'],outage:['Keep your phone charged and download offline maps','Allow extra time; check alternative transport'],hazard:['Follow instructions from local authorities','Know your nearest shelter or higher ground'],report:['Stay alert and avoid the immediate area','Report anything further to your security team']};
+let REPORTS=store.get('reports',[]);let RLOC=null,RLOC_AT='';
+function repAlert(r){const c=RCATS.find(x=>x[0]===r.cat)||RCATS[11];
+ return{id:'rep-'+r.ref,mine:true,cc:r.cc||null,city:r.city||undefined,title:'Verified report: '+c[1].replace(': power, mobile or transport',''),cat:c[4],place:r.place,lon:r.lon,lat:r.lat,win:['now','tonight'],score:c[5],trend:'flat',conf:72,status:'Ongoing',when:RWHEN.find(w=>w[0]===r.when)[1],upd:'just now',tags:[],
+  summary:'Reported by an Aware user and verified by the Manukai operations centre against open sources and partner reporting.'+(r.text?' Reporter: “'+r.text+'”':''),
+  drivers:['Aware user report','Cross-checked by a Manukai analyst'],advice:RADV[c[4]]||RADV.report,sources:'Aware user report · Manukai operations centre'}}
+REPORTS.filter(r=>r.status==='verified').forEach(r=>{if(!ALERTS.some(a=>a.id==='rep-'+r.ref))ALERTS.unshift(repAlert(r))});
+async function repLocate(){const k=YOU.lon.toFixed(4)+','+YOU.lat.toFixed(4);if(RLOC&&RLOC_AT===k)return RLOC;RLOC_AT=k;const hi=hereInfo();
+ const base={street:null,nbh:hi.city?distLabel(DIST(hi.city)[hi.key]):YOU_NAME,city:hi.city?cityName(hi.city):null,region:null,country:(COUNTRIES.find(c=>c.cc===(hi.cc||nearCC(YOU.lon,YOU.lat)))||{}).name||null};
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=en&lat=${YOU.lat}&lon=${YOU.lon}`);const j=await r.json();const a=j.address||{};
+  base.street=a.road||a.pedestrian||a.footway||a.square||null;base.nbh=base.nbh||a.neighbourhood||a.suburb||a.quarter||a.city_district||null;base.city=base.city||a.city||a.town||a.village||a.municipality||null;base.region=a.state||a.province||a.region||a.county||null;base.country=base.country||a.country||null}catch(e){}
+ RLOC=base;return base}
+function repPlace(L,s){const order=['street','nbh','city','region','country'];const i=order.indexOf(s);const parts=order.slice(i).map(k=>L[k]).filter(Boolean);return [...new Set(parts)].slice(0,2).join(', ')||'Your position'}
+function openReport(){const R={cat:null,scope:null,when:'now',text:'',anon:false,photo:false};const hi=hereInfo();const C=COUNTRIES.find(c=>c.cc===(hi.cc||nearCC(YOU.lon,YOU.lat)));const num=C?((C.emer.match(/\d{2,4}/)||['112'])[0]):'112';
+ openSheet('Report a situation',`<div class="rp-danger"><b>Is anyone in danger right now?</b><span>Get help first. You can report afterwards.</span><div class="rp-dbtns"><button class="btn sos-btn press" data-rp="sos">SOS</button><button class="btn sec press" data-rp="call">${ico('bell')}Call ${esc(num)}</button></div></div>
+ <div class="sec">What did you see?</div><div class="rp-grid">${RCATS.map(c=>`<button class="rp-cat press" data-rcat="${c[0]}">${ico(c[2])}<span>${esc(c[1])}</span></button>`).join('')}</div>
+ <div class="sec">Where</div><div class="card rp-loc"><div class="rp-here">${ico('pin')}<div><b id="rpPlace">${esc(hi.title)}</b><small>Your current position · ${YOU.lat.toFixed(4)}, ${YOU.lon.toFixed(4)}</small></div></div>
+  <div class="rp-lab">How far does it reach?</div><div class="chips rp-chips" id="rpScope">${RSCOPES.map(s=>`<button class="chip" data-rscope="${s[0]}">${s[1]}</button>`).join('')}</div></div>
+ <div class="sec">When</div><div class="seg rp-when">${RWHEN.map(w=>`<button data-rwhen="${w[0]}" class="${w[0]==='now'?'on':''}">${w[1]}</button>`).join('')}</div>
+ <div class="sec">Details <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div><textarea id="rpText" class="rp-text" rows="3" maxlength="500" placeholder="What is happening? Do not include names or personal details of others."></textarea>
+ <button class="btn sec press" id="rpPhoto">${ico('cam')}<span>Add photo</span></button>
+ <div class="tog"><div><b>Send anonymously</b><span>Your name and employer are not shared with Manukai analysts. Location is still used.</span></div><button class="sw" id="rpAnon" aria-label="Send anonymously"></button></div>
+ <button class="btn pri press rp-send" id="rpSend" disabled>${ico('flag')}Send report</button>
+ <p class="src">Reports go to the Manukai operations centre. An analyst checks each report before it becomes an alert for other users. Demo: nothing is sent; verification is simulated.</p>`,sh=>{
+  const place=$('#rpPlace',sh);let L=null;
+  const upd=()=>{$$('[data-rcat]',sh).forEach(b=>b.classList.toggle('on',b.dataset.rcat===R.cat));$$('[data-rscope]',sh).forEach(b=>{b.classList.toggle('on',b.dataset.rscope===R.scope);b.disabled=L&&!L[b.dataset.rscope]&&b.dataset.rscope!=='street'});
+   if(L&&R.scope)place.textContent=repPlace(L,R.scope);$('#rpSend',sh).disabled=!R.cat};
+  repLocate().then(x=>{L=x;if(!R.scope)place.textContent=repPlace(L,'street');upd()});
+  sh.addEventListener('click',ev=>{const t=ev.target;let b;
+   if(b=t.closest('[data-rp]')){closeAll();if(b.dataset.rp==='sos'){go('safety')}else notify({title:'Calling '+num,body:'Demo: no call is placed.',tag:'Aware'});return}
+   if(b=t.closest('[data-rcat]')){R.cat=b.dataset.rcat;R.scope=RCATS.find(c=>c[0]===R.cat)[3];upd();return}
+   if(b=t.closest('[data-rscope]')){R.scope=b.dataset.rscope;upd();return}
+   if(b=t.closest('[data-rwhen]')){R.when=b.dataset.rwhen;$$('[data-rwhen]',sh).forEach(x=>x.classList.toggle('on',x===b));return}
+   if(t.closest('#rpPhoto')){R.photo=!R.photo;const p=$('#rpPhoto',sh);p.classList.toggle('on',R.photo);$('span',p).textContent=R.photo?'1 photo attached (demo)':'Add photo';return}
+   if(t.closest('#rpAnon')){R.anon=!R.anon;$('#rpAnon',sh).classList.toggle('on',R.anon);return}
+   if(t.closest('#rpSend')&&R.cat){R.text=$('#rpText',sh).value.trim();submitReport(R,L)}})})}
+function submitReport(R,L){const hi=hereInfo();const ref='AW-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const r={ref,cat:R.cat,scope:R.scope,when:R.when,text:R.text,anon:R.anon,photo:R.photo,lon:+YOU.lon.toFixed(5),lat:+YOU.lat.toFixed(5),place:L?repPlace(L,R.scope):hi.title,city:hi.city||null,cc:hi.cc||nearCC(YOU.lon,YOU.lat)||null,ts:Date.now(),status:'received'};
+ REPORTS.unshift(r);store.set('reports',REPORTS);closeAll();SAFE_KEY='';renderSafety(true);
+ notify({title:'Report received · '+ref,body:'Thank you. A Manukai analyst is checking it now. We will let you know when it is verified.',tag:'Aware · Report',act:()=>openReports(ref)});
+ setTimeout(()=>{const x=REPORTS.find(y=>y.ref===ref);if(!x)return;x.status='verified';x.vts=Date.now();store.set('reports',REPORTS);const a=repAlert(x);ALERTS.unshift(a);changed();SAFE_KEY='';renderSafety(true);
+  notify({title:'Your report was verified',body:`${a.title.replace('Verified report: ','')} near ${x.place}. It is now an alert for Aware users nearby.`,tag:'Aware · Report '+ref,act:()=>openAlert(a.id)})},30000)}
+function repPayload(r){return JSON.stringify({type:'situation_report',category:r.cat,scope:r.scope,observed:r.when,description:r.text||null,photos:r.photo?1:0,anonymous:r.anon,location:{lat:r.lat,lon:r.lon,accuracy_m:15,label:r.place},reported_at:new Date(r.ts).toISOString(),client:{app:'aware',version:'demo'}},null,1)}
+function openReports(sel){const st=r=>r.status==='verified'?['Shared as alert','v1']:['Received · being checked','v3'];
+ openSheet('My reports',REPORTS.length?`<div class="list">${REPORTS.map(r=>{const c=RCATS.find(x=>x[0]===r.cat);const s=st(r);return`<button class="arow rp-row${r.ref===sel?' sel':''}" data-rref="${r.ref}"><div class="rp-ic">${ico(c[2])}</div><div class="m"><b>${esc(c[1])}</b><span>${esc(r.place)} · ${hm(new Date(r.ts))} · ${r.ref}</span></div><em class="rp-st ${s[1]}">${s[0]}</em></button>`}).join('')}</div>
+  <div id="rpDet"></div><p class="src">Statuses: Received, Verified by an analyst, Shared as alert. Demo: verification is simulated about 30 seconds after you send.</p>`:`<p class="lede">You have not sent any reports yet.</p><button class="btn pri press" data-report>${ico('flag')}Report a situation</button>`,sh=>{
+  const show=ref=>{const r=REPORTS.find(x=>x.ref===ref);if(!r)return;$$('[data-rref]',sh).forEach(b=>b.classList.toggle('sel',b.dataset.rref===ref));
+   $('#rpDet',sh).innerHTML=`<div class="sec">Report ${r.ref}</div><div class="card"><div class="kvr"><span>Status</span><b>${r.status==='verified'?'Verified · shared as alert':'Received'}</b></div><div class="kvr"><span>Reach</span><b>${esc((RSCOPES.find(s=>s[0]===r.scope)||['',''])[1])}</b></div><div class="kvr"><span>Anonymous</span><b>${r.anon?'Yes':'No'}</b></div>${r.text?`<p class="p" style="margin:8px 0 0">“${esc(r.text)}”</p>`:''}
+    ${r.status==='verified'?`<button class="btn sec press" data-ralert="rep-${r.ref}">${ico('bell')}Open the alert</button>`:''}</div>
+    <details class="rp-json"><summary>What is sent to Manukai</summary><pre>${esc(repPayload(r))}</pre></details>`};
+  if(sel)show(sel);sh.addEventListener('click',ev=>{const b=ev.target.closest('[data-rref]');if(b){show(b.dataset.rref);return}const a=ev.target.closest('[data-ralert]');if(a){const id=a.dataset.ralert;closeAll();setTimeout(()=>openAlert(id),250)}})})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-report]')){closeAll();setTimeout(openReport,200);return}if(e.target.closest('[data-myreports]')){closeAll();setTimeout(()=>openReports(),200)}});
+function reportHtml(){const n=REPORTS.length,p=REPORTS.filter(r=>r.status!=='verified').length;
+ return`<button class="btn rep-btn press" data-report>${ico('flag')}Report a situation</button>${n?`<button class="brf-row press rp-mine" data-myreports><span class="brf-ic">${ico('flag')}</span><span><b>My reports</b><small>${n} sent${p?' · '+p+' being checked':''}</small></span>${chevSvg}</button>`:''}`}
+
+/* --- offline: service worker + pre-cache of demo cities --- */
+const OFF_CITIES=[['AMS','Amsterdam',4.90,52.37],['PAR','Paris',2.35,48.86],['DXB','Dubai',55.27,25.20]];
+let SWREG=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{SWREG=r}).catch(()=>{})}
+function lon2t(lon,z){return Math.floor((lon+180)/360*2**z)}function lat2t(lat,z){const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)}
+async function tileUrls(){const st=await (await fetch(BASE_STYLE)).json();const urls=new Set([BASE_STYLE]);const tmpls=[];
+ for(const s of Object.values(st.sources||{})){if(s.url){urls.add(s.url);try{const tj=await (await fetch(s.url)).json();(tj.tiles||[]).forEach(t=>tmpls.push(t))}catch(e){}}(s.tiles||[]).forEach(t=>tmpls.push(t))}
+ if(st.sprite){const sp=Array.isArray(st.sprite)?st.sprite.map(x=>x.url):[st.sprite];sp.forEach(u=>['.json','.png','@2x.json','@2x.png'].forEach(x=>urls.add(u+x)))}
+ if(st.glyphs){const fonts=new Set();(st.layers||[]).forEach(l=>{const f=l.layout&&l.layout['text-font'];if(Array.isArray(f)&&typeof f[0]==='string')fonts.add(f.join(','))});fonts.forEach(f=>['0-255','256-511','8192-8447'].forEach(r=>urls.add(st.glyphs.replace('{fontstack}',encodeURIComponent(f)).replace('{range}',r))))}
+ const tiles=[];for(const t of tmpls)for(const[,,lon,lat]of OFF_CITIES)for(let z=0;z<=14;z++){const rad=z<8?0:z<11?1:z<13?2:z<14?3:4;const span=z<=10?0.5:z<=12?0.25:0.12;
+  const x0=lon2t(lon-span*(z>=11?1:0),z)-(z<11?rad:0),x1=lon2t(lon+span*(z>=11?1:0),z)+(z<11?rad:0),y0=lat2t(lat+span*(z>=11?0.7:0),z)-(z<11?rad:0),y1=lat2t(lat-span*(z>=11?0.7:0),z)+(z<11?rad:0);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)tiles.push(t.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
+ return[...urls,...new Set(tiles)]}
+let OFF_BUSY=false;
+async function prepOffline(btn){if(OFF_BUSY)return;if(!('caches' in window)){notify({title:'Offline not supported',body:'This browser does not allow offline storage.',tag:'Aware'});return}OFF_BUSY=true;const lab=$('span',btn);
+ try{try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
+  const cache=await caches.open('aware-tiles-v1');const urls=await tileUrls();
+  let done=0,ok=0;const q=urls.slice();const work=async()=>{while(q.length){const u=q.shift();try{const hit=await cache.match(u);if(!hit){const r=await fetch(u,{mode:'cors'});if(r.ok){await cache.put(u,r.clone());ok++}}else ok++}catch(e){}done++;if(done%25===0||!q.length)lab.textContent=`Downloading map data… ${Math.round(done/urls.length*100)}%`}};
+  await Promise.all(Array.from({length:8},work));store.set('offlineAt',Date.now());lab.textContent='Ready for offline use';
+  let mb='';try{const e=await navigator.storage.estimate();mb=` About ${Math.round(e.usage/1048576)} MB stored.`}catch(e){}
+  notify({title:'Ready for offline demo',body:`Amsterdam, Paris and Dubai are available without a connection. ${ok} of ${urls.length} files cached.${mb}`,tag:'Aware'})}
+ catch(e){lab.textContent='Prepare for offline demo';notify({title:'Download interrupted',body:'Check your connection and try again.',tag:'Aware'})}
+ OFF_BUSY=false}
+document.addEventListener('click',e=>{const b=e.target.closest('#offPrep');if(b)prepOffline(b)});
+function offlineHtml(){const at=store.get('offlineAt',null);return`<div class="sec">Offline</div><button class="btn sec press" id="offPrep">${ico('map')}<span>${at?'Refresh offline data':'Prepare for offline demo'}</span></button><p class="src" style="margin-top:2px">${at?`Last prepared ${new Date(at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${hm(new Date(at))}. `:''}Stores the app, world map and detailed maps of Amsterdam, Paris and Dubai on this device. Open the app once with a connection on the day of the demo.</p>`}
 
 renderChips();
 const ro=new ResizeObserver(()=>{layoutSheet();setSeg($('#tabbar'),S.tab,'t')});ro.observe($('#phone'));
