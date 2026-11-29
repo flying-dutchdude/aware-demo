@@ -572,6 +572,11 @@ html.deck .chip.on{background:var(--cyan);border-color:var(--cyan);color:#05202a
 .btn.sos-big b{font-size:30px;letter-spacing:.12em;font-weight:900;line-height:1}
 .btn.sos-big span{font-size:13px;font-weight:600;opacity:.9;letter-spacing:0}
 html.deck .btn.sos-big{border-radius:14px}
+/* v12 */
+.fbox{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+#tabbar button.ci-on::after,#tabbar button.ci-miss::after{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--cyan,#5cd8f7);box-shadow:0 0 0 2px rgba(6,26,34,.9)}
+#tabbar button.ci-miss::after{background:var(--r4,#ff453a);animation:cipulse 1.2s ease-in-out infinite}
+@keyframes cipulse{50%{transform:scale(1.35)}}
 
 </style>
 </head>
@@ -597,7 +602,7 @@ html.deck .btn.sos-big{border-radius:14px}
      <button class="glass circle press avatarBtn" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></button>
     </div>
     <div class="tchips" id="tchips"></div>
-    <div class="mctl glass" id="mctl"><button id="layerBtn" aria-label="Map layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9l9 5 9-5-9-5zM3 13.5l9 5 9-5"/></svg></button><button id="locBtn" aria-label="Go to my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 4 11l7 2 2 7 7-16z"/></svg></button><button id="sosBtn" class="sosb" aria-label="Emergency">SOS</button></div>
+    <div class="mctl glass" id="mctl"><button id="layerBtn" aria-label="Map layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9l9 5 9-5-9-5zM3 13.5l9 5 9-5"/></svg></button><button id="locBtn" aria-label="Go to my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 4 11l7 2 2 7 7-16z"/></svg></button></div>
     <div class="layerpop glass reg" id="layerPop"><button data-l="all" class="on">All risks</button><button data-l="crime">Crime</button><button data-l="unrest">Civil unrest</button><div class="lp-sep"></div><button data-cl class="on">Country risk</button></div>
     <div class="legend glass press" id="legend" role="button" aria-label="Map legend and credits"><span class="li">i</span><div class="lx"><div class="lr"><span>RiskScore</span><span>0</span><span class="bar"></span><span>10</span></div><div class="attr">© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors</div></div></div>
     <div id="chin"></div><div id="bsheet" class="glass reg"><div class="grab"><i></i></div><div id="bbody"></div></div>
@@ -2462,7 +2467,7 @@ async function loadHospitals(el){const x=YOU.lon,y=YOU.lat;let res=[];
   res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
  const seen=new Set();res=res.sort((a,b)=>a.d-b.d).filter(h=>!seen.has(h.n)&&seen.add(h.n)).slice(0,3);
  el.innerHTML=res.length?res.map(h=>`<a class="arow" href="https://maps.apple.com/?daddr=${h.lat},${h.lon}" target="_blank" rel="noopener"><span class="cc">${ico('plus')}</span><div class="m"><b>${esc(h.n)}</b><span>${h.d<1?Math.round(h.d*1000)+' m':h.d.toFixed(1)+' km'} · Directions</span></div>${chevSvg}</a>`).join(''):'<p class="lede" style="padding:14px;margin:0">No hospital found nearby in OpenStreetMap. Call the emergency number.</p>'}
-document.addEventListener('click',e=>{if(e.target.closest('#sosBtn,[data-sos]'))openSOS()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-sos]'))openSOS()});
 
 /* ---------- v5: check-in timer ---------- */
 if(!P.ci)P.ci=null;
@@ -2472,7 +2477,7 @@ function ciHtml(compact){if(!P.ci){return compact?'':`<div class="card ci"><div 
  const left=ciLeft(),due=new Date(P.ci.due),missed=left<=0;
  return`<div class="card ci${missed?' miss':''}"><div class="ci-row"><span class="ci-dot"></span><div class="ci-h"><b class="ci-live">${missed?'Missed check-in · team alerted':`Check in by ${hm(due)}`}</b><span class="ci-left">${missed?`Due ${hm(due)}. Your security team has your last position.`:`in ${fmtLeft(left)}`}</span></div></div>
   <div class="ci-btns"><button class="btn pri press" data-cidone>${ico('check')}I’m safe</button>${missed?'':`<button class="btn sec press" data-ciext>+30 min</button>`}</div></div>`}
-function ciRefresh(){$$('.ci-slot').forEach(s=>s.innerHTML=ciHtml(s.dataset.compact==='1'))}
+function ciRefresh(){$$('.ci-slot').forEach(s=>s.innerHTML=ciHtml(s.dataset.compact==='1'));const b=$('#tabbar [data-t="safety"]');if(b){b.classList.toggle('ci-on',!!P.ci&&!P.ci.missed&&Date.now()<P.ci.due);b.classList.toggle('ci-miss',!!P.ci&&(P.ci.missed||Date.now()>=P.ci.due))}}
 function ciSet(v){const d=new Date();let due;if(v==='23'){due=new Date();due.setHours(23,0,0,0);if(due<=d)due.setDate(due.getDate()+1)}else due=new Date(d.getTime()+(+v)*60000);P.ci={due:+due,missed:false};saveP();ciRefresh();
  notify({title:'Check-in timer set',body:`Check in by ${hm(due)}. Your security team is only alerted if you miss it.`,tag:'Aware · Safety'})}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-ci]');if(c){ciSet(c.dataset.ci);return}
@@ -2535,7 +2540,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 renderChips();
 const ro=new ResizeObserver(()=>{layoutSheet();setSeg($('#tabbar'),S.tab,'t')});ro.observe($('#phone'));
 addEventListener('resize',frame);
-frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go('now');setDetent(1);
+frame();initMap();bindLP();if(P.loc.mode==='gps')startGPS(false);renderNow();reverseName();loadRemoteCities();maybeBriefNotify();renderAlerts();renderCountries();renderTrips();go("now");setDetent(1);ciRefresh();
 if(!P.done)showOnb(0);
 }
 
