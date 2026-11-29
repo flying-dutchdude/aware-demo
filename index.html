@@ -558,6 +558,20 @@ html.deck #tabbar.glass{background:rgba(10,40,52,.96)}
 html.deck .opt{border-radius:8px}
 html.deck .opt .oi{border-radius:6px}
 html.deck .chip.on{background:var(--cyan);border-color:var(--cyan);color:#05202a}
+/* v9: read state, explore, safety */
+.arow{position:relative}
+.arow .udot{position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--cyan,#5cd8f7);box-shadow:0 0 8px rgba(92,216,247,.7)}
+.arow.unread b{font-weight:800;color:#fff}
+.pill.upd{background:rgba(92,216,247,.18);color:#8fe6fb;margin-left:6px;vertical-align:2px;font-size:10.5px}
+.sec a[data-markall]{cursor:pointer}
+#tabbar.nosel .lens{opacity:0}
+#tabbar.nosel button.on{color:inherit}
+#searchBtn.on{color:#05202a;background:var(--cyan,#5cd8f7)}
+#exTry{margin-top:2px}
+.btn.sos-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:auto;min-height:96px;padding:16px;border-radius:24px;margin:4px 0 6px}
+.btn.sos-big b{font-size:30px;letter-spacing:.12em;font-weight:900;line-height:1}
+.btn.sos-big span{font-size:13px;font-weight:600;opacity:.9;letter-spacing:0}
+html.deck .btn.sos-big{border-radius:14px}
 
 </style>
 </head>
@@ -593,22 +607,27 @@ html.deck .chip.on{background:var(--cyan);border-color:var(--cyan);color:#05202a
     <div class="scroll" style="position:absolute;inset:0"><div class="page" id="alertsPage"></div></div>
    </section>
    <section class="view" id="v-countries">
-    <div class="ptop"><div class="row"><span class="mini">Countries</span><span style="flex:1"></span><button class="glass circle press avatarBtn" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></button></div></div>
+    <div class="ptop"><div class="row"><span class="mini">Explore</span><span style="flex:1"></span><button class="glass circle press avatarBtn" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></button></div></div>
     <div class="scroll" style="position:absolute;inset:0"><div class="page">
-     <h1 class="big">Countries</h1>
-     <p class="lede">Risk beyond the travel advice: security, crime, stability, democracy and rights. Tap a country or city.</p>
+     <h1 class="big">Explore</h1>
+     <p class="lede">Risk beyond the travel advice for any city, district, place or country.</p>
+     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, places, countries" autocomplete="off" enterkeyhint="search"></div>
+     <div class="chips" id="exTry"><button class="chip" data-sq="Wallen">Wallen</button><button class="chip" data-sq="Bastille">Bastille</button><button class="chip" data-sq="Molenbeek">Molenbeek</button><button class="chip" data-sq="Beirut">Beirut</button><button class="chip" data-sq="Hong Kong">Hong Kong</button><button class="chip" data-sq="Mexico">Mexico</button></div>
      <div id="wmini"></div>
-     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Search the 100 demo countries" autocomplete="off"></div>
      <div class="chips" id="countrySort"><button class="chip on" data-cs="risk">Highest risk</button><button class="chip" data-cs="az">A–Z</button></div>
      <div id="citiesList"></div><div class="list" id="countriesList"></div>
      <p class="src">Overall scores are Manukai assessments (illustrative). Indices from Freedom House, EIU, IEP, Transparency International and ILGA-Europe.</p>
     </div></div>
    </section>
+   <section class="view" id="v-safety">
+    <div class="ptop"><div class="row"><span class="mini">Safety</span><span style="flex:1"></span><button class="glass circle press avatarBtn" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></button></div></div>
+    <div class="scroll" style="position:absolute;inset:0"><div class="page" id="safetyPage"></div></div>
+   </section>
    <section class="view" id="v-trips">
     <div class="ptop"><div class="row"><span class="mini">Trips</span><span style="flex:1"></span><button class="glass circle press avatarBtn" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.7 7.5-5.7s6.1 1.9 7.5 5.7"/></svg></button></div></div>
     <div class="scroll" style="position:absolute;inset:0"><div class="page">
      <h1 class="big">Trips</h1>
-     <p class="lede">Forecasts for where you are going, checked against your itinerary.</p>
+     <p class="lede">Forecasts for where you are going, and the places you return to.</p>
      <div id="tripsList"></div>
     </div></div>
    </section>
@@ -617,10 +636,11 @@ html.deck .chip.on{background:var(--cyan);border-color:var(--cyan);color:#05202a
    <div class="lens"></div>
    <button data-t="now" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Map</span></button>
    <button data-t="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2H4.4L6 16zM10 20.5a2 2 0 0 0 4 0"/></svg><span>Alerts</span><em class="nb" id="abadge" style="font-style:normal">0</em></button>
-   <button data-t="countries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span>Countries</span></button>
+   
    <button data-t="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8v1.7M3.5 13h17"/></svg><span>Trips</span><em class="nb blue" id="tbadge" style="font-style:normal">0</em></button>
+   <button data-t="safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.4 2.9 8 7 9.5 4.1-1.5 7-5.1 7-9.5V6l-7-3z"/></svg><span>Safety</span></button>
   </nav>
-  <button id="searchBtn" class="glass circle press" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  <button id="searchBtn" class="glass circle press" aria-label="Explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <div id="toast" class="glass reg" role="status"></div>
   <div id="modal"><div class="dim"></div></div>
   <div id="onb"></div>
@@ -1913,8 +1933,14 @@ function setDetent(d){detent=clamp(d,0,3);if(detent<3)$('#bbody').scrollTop=0;la
  addEventListener('pointerup',up);addEventListener('pointercancel',up);
  BS.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault()}},true)})();
 
-function aRow(a){const s=sA(a);const st=a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'';
- return`<button class="arow" data-alert="${a.id}">${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
+let SEEN=null;
+function relA(){return filtA('you').filter(a=>sA(a)>=P.thr)}
+function seenMap(){if(!SEEN){SEEN=store.get('seen',null);if(!SEEN){SEEN={};const r=relA();r.forEach(a=>{if(a.status==='Ongoing')SEEN[a.id]=sA(a)});const u=r.find(a=>a.status==='Active');if(u)SEEN[u.id]=Math.round((sA(u)-0.7)*10)/10;store.set('seen',SEEN)}}return SEEN}
+function aState(a){if(!(forYou(a)&&sA(a)>=P.thr))return'seen';const v=seenMap()[a.id];return v==null?'new':sA(a)-v>=0.5?'upd':'seen'}
+function markSeen(ids){const m=seenMap();ids.forEach(id=>{const a=alertById(id);if(a)m[id]=sA(a)});store.set('seen',m);alertBadge()}
+function alertBadge(){const n=relA().filter(a=>aState(a)!=='seen').length;const b=$('#abadge');if(b){b.textContent=n;b.style.display=n?'':'none'}}
+function aRow(a){const s=sA(a);const rs=aState(a);const st=rs==='upd'?'<span class="pill upd">Updated</span>':a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'';
+ return`<button class="arow${rs!=='seen'?' unread':''}" data-alert="${a.id}">${rs!=='seen'?'<i class="udot"></i>':''}${badge(s)}<div class="m"><b>${esc(a.title)}</b><span>${esc(a.place)} · ${esc(a.when)}</span></div>${st||trendArrow(a.trend)}${chevSvg}</button>`}
 function fbox(a,label){const s=sA(a);return`<button class="fbox press" data-go="${a.id}"><div class="t"><i></i>${esc(label)}</div><div class="s" style="color:${col(s)}">${f1(s)}</div><div class="d">${esc(a.title)}</div></button>`}
 function renderNow(){const hi=hereInfo();const v=hi.v;const na=nearAlerts();
  const near=na.length?`${na.length} alert${na.length>1?'s':''} within 2 km`:'Nothing forecast within 2 km';
@@ -1922,7 +1948,7 @@ function renderNow(){const hi=hereInfo();const v=hi.v;const na=nearAlerts();
  let h=`<div class="here" id="bhead">${v!=null?ring(v,64):`<div class="circle glass" style="width:64px;height:64px;flex:none">${ico('pin')}</div>`}<div><h3>${esc(hi.title)}</h3><p>${esc(src)} · ${v!=null?`${band(v)} · ${S.win==='now'?'stable for the next 24 h':esc(winLabel(S.win))+' forecast'}. `:'No Aware coverage here in the demo. '}${near}.</p></div></div>`;
  let tonBox='';if(hi.city){const top=Object.values(DIST(hi.city)).map(d=>({d,v:distScore(hi.city,d.key,'tonight','all')})).sort((a,b)=>b.v-a.v)[0];tonBox=`<button class="fbox press" data-gowin="tonight" data-ll="${top.d.ctr[0]},${top.d.ctr[1]},14"><div class="t"><i></i>Tonight</div><div class="s" style="color:${col(top.v)}">${f1(top.v)}</div><div class="d">${esc(top.d.name)}: ${esc(top.d.note)}</div></button>`}
  h+=`<div class="ci-slot" data-compact="1">${ciHtml(true)}</div><div class="sec">Forecast · next 10 days</div><div class="fcast">${tonBox}${fbox(alertById('paris-bastille'),'Today · Paris')}${fbox(alertById('paris-sat'),'Sat · Paris')}${fbox(alertById('ams-dam'),'Sun · Dam')}${fbox(alertById('paris-strike'),'Tue 1 Dec · Paris')}${fbox(alertById('gulf-strikes'),'Next 72 h · Gulf')}</div>`;
- h+=`<button class="brf-row press" data-brief><span class="brf-ic">${ico('spark')}</span><span><b>Daily briefing</b><small>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · your position, places and trips</small></span>${chevSvg}</button>`+placesHtml();
+ h+=`<button class="brf-row press" data-brief><span class="brf-ic">${ico('spark')}</span><span><b>Daily briefing</b><small>${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · your position, places and trips</small></span>${chevSvg}</button>`;
  h+=`<div class="sec"><span id="ivTitle">In view</span><a data-tab="alerts">All alerts</a></div><div class="list" id="inView"></div>`;
  h+=`<div class="sec">Upcoming trips<a data-tab="trips">Open</a></div><div class="list">${allTrips().map(t=>`<button class="arow" data-tab="trips" data-tripsel="${t.id}">${badge(t.score)}<div class="m"><b>${esc(t.title)} · ${esc(t.purpose)}</b><span>${esc(t.dates)}</span></div>${trendArrow(t.trend)}${chevSvg}</button>`).join('')}</div>`;
  $('#bbody').innerHTML=h;renderInView()}
@@ -1933,7 +1959,7 @@ function renderInView(){const el=$('#inView');if(!el)return;let list;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-alert],[data-go],[data-gowin],[data-country],[data-dist],[data-city]');if(!t)return;
  if(t.dataset.gowin){S.win=t.dataset.gowin;renderChips();refreshOverlays();renderNow();const[lo,la,z]=t.dataset.ll.split(',').map(Number);setDetent(1);flyTo(lo,la,z);return}
  if(t.dataset.go){showOnMap(t.dataset.go);return}
- if(t.dataset.tab){if(t.dataset.tripsel){S.tripOpen=t.dataset.tripsel;renderTrips()}closeAll();go(t.dataset.tab);return}
+ if(t.dataset.tab){if(t.dataset.tripsel){S.tripOpen=t.dataset.tripsel;renderTrips();tMark(t.dataset.tripsel)}closeAll();go(t.dataset.tab);return}
  if(t.dataset.alert)openAlert(t.dataset.alert);
  else if(t.dataset.country)openCountry(t.dataset.country);
  else if(t.dataset.dist){const[c,k]=t.dataset.dist.split(':');openDistrict(c,keyOf(c,k))}
@@ -1943,13 +1969,17 @@ function showOnMap(id){const a=alertById(id);if(!a)return;closeAll();go('now');i
 /* ---------- alerts view ---------- */
 const AF=[['you','For you'],['trip','My trips'],['city','Cities'],['global','Global'],['all','All']];
 function filtA(f){return ALERTS.filter(a=>f==='you'?forYou(a):f==='trip'?(a.tags.includes('trip')||a.tags.includes('trip2')):f==='city'?!!a.city:f==='global'?!a.city:true).sort((a,b)=>sA(b)-sA(a))}
-function renderAlerts(){const all=filtA(S.alertFilter);const shown=S.alertFilter==='you'?all.filter(a=>sA(a)>=P.thr):all;const hidden=all.length-shown.length;
- $('#alertsPage').innerHTML=`<h1 class="big">Alerts</h1><p class="lede">${shown.length} ${S.alertFilter==='you'?'for you at RiskScore '+f1(P.thr)+'+':'alerts'} · updated 15:42</p>
- <div class="chips">${AF.map(([k,l])=>`<button class="chip${S.alertFilter===k?' on':''}" data-af="${k}">${l}</button>`).join('')}</div>
- <div class="list">${shown.map(aRow).join('')||'<p class="lede" style="padding:14px">Nothing above your threshold.</p>'}</div>
- ${hidden?`<p class="src">${hidden} lower-risk alert${hidden>1?'s':''} below your threshold of ${f1(P.thr)}. Change it in your profile.</p>`:''}
- <p class="src">RiskScore 0.0–10.0 combines likelihood, impact and proximity, personalised to your profile. Forecasts are illustrative demo data.</p>`;
- const n=filtA('you').filter(a=>sA(a)>=P.thr&&a.status!=='Ongoing').length;$('#abadge').textContent=n;$('#abadge').style.display=n?'':'none'}
+function renderAlerts(){const f=S.alertFilter;const all=filtA(f);const you=f==='you';const shown=you?all.filter(a=>sA(a)>=P.thr):all;const hidden=all.length-shown.length;
+ const nw=shown.filter(a=>aState(a)!=='seen'),old=shown.filter(a=>aState(a)==='seen');
+ const list=you?(nw.length?`<div class="sec">New<a data-markall>Mark all as read</a></div><div class="list">${nw.map(aRow).join('')}</div>`:'')+(old.length?`<div class="sec">Active for you</div><div class="list">${old.map(aRow).join('')}</div>`:'')
+  :`<div class="list">${shown.map(aRow).join('')}</div>`;
+ $('#alertsPage').innerHTML=`<h1 class="big">Alerts</h1><p class="lede">${you?(nw.length?`${nw.length} new · `:'All caught up · ')+`${shown.length} for you at RiskScore ${f1(P.thr)}+`:shown.length+' alerts'} · updated 15:42</p>
+ <div class="chips">${AF.map(([k,l])=>`<button class="chip${f===k?' on':''}" data-af="${k}">${l}</button>`).join('')}</div>
+ ${shown.length?list:'<p class="lede" style="padding:14px">Nothing above your threshold.</p>'}
+ ${hidden?`<p class="src">${hidden} lower-risk alert${hidden>1?'s':''} below your threshold of ${f1(P.thr)}. See them under All, or change the threshold in your profile.</p>`:''}
+ <p class="src">The badge counts new alerts relevant to you, and alerts whose RiskScore rose by 0.5 or more since you last opened them. RiskScore 0.0–10.0 combines likelihood, impact and proximity, personalised to your profile. Forecasts are illustrative demo data.</p>`;
+ alertBadge()}
+$('#alertsPage').addEventListener('click',e=>{if(e.target.closest('[data-markall]')){markSeen(relA().map(a=>a.id));renderAlerts();renderNow();return}});
 $('#alertsPage').addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(b){S.alertFilter=b.dataset.af;renderAlerts()}});
 
 /* ---------- countries view ---------- */
@@ -1957,7 +1987,7 @@ function cRow(c){const s=sC(c);return`<button class="arow" data-country="${c.cc}
 function worldMini(){let g='';WCELLS.forEach(([c,r,ch])=>{const C=CBYMK[ch];if(r<4||r>58)return;g+=`<circle cx="${c*6+3}" cy="${r*6+3}" r="2.2" fill="${C?col(sC(C)):'#24515f'}"${C?` data-country="${C.cc}"`:''}/>`});
  COUNTRIES.filter(c=>['NL','SG','IL','BE','CH','EE','LV','LT','LB','HK'].includes(c.cc)).forEach(c=>g+=`<circle cx="${wx(c.lon)}" cy="${wy(c.lat)}" r="5" fill="${col(sC(c))}" stroke="#06212c" stroke-width="1.5" data-country="${c.cc}"/>`);
  return`<div class="wmap"><svg viewBox="120 24 900 330">${g}</svg></div>`}
-function renderCountries(){const q=S.countryQ.trim().toLowerCase();let list=COUNTRIES.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);
+function renderCountries(){const q=S.countryQ.trim().toLowerCase();$('#wmini').style.display=q?'none':'';$('#countrySort').style.display=q?'none':'';$('#exTry').style.display=q?'none':'';if(q){$('#citiesList').innerHTML=searchHtml(q);$('#countriesList').innerHTML='';return}let list=COUNTRIES.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);
  list.sort(S.countrySort==='risk'?(a,b)=>sC(b)-sC(a):(a,b)=>a.name.localeCompare(b.name));
  $('#countriesList').innerHTML=list.map(cRow).join('')||'<p class="lede" style="padding:14px">No match in the demo set.</p>';
  $$('#countrySort .chip').forEach(b=>b.classList.toggle('on',b.dataset.cs===S.countrySort));$('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML=q?'':`<div class="sec">City reports</div><div class="list">${CITY_KEYS.map(cityRow).join('')}</div><div class="sec">Countries</div>`}
@@ -1965,12 +1995,11 @@ $('#cq').addEventListener('input',e=>{S.countryQ=e.target.value;renderCountries(
 $('#countrySort').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){S.countrySort=b.dataset.cs;renderCountries()}});
 
 /* ---------- trips view ---------- */
-function renderTrips(){setTimeout(tripBadge,0);$('#tripsList').innerHTML=`<button class="btn sec press addtrip" id="addTrip">${ico('plus')}Add trip</button>`+allTrips().map(t=>`<div class="card trip${S.tripOpen===t.id?' open':''}" data-tid="${t.id}"><button class="top" data-topen="${t.id}" aria-expanded="${S.tripOpen===t.id}"><div><h3>${esc(t.title)}</h3><div class="when">${esc(t.purpose)} · ${esc(t.dates)}</div></div>${ring(t.score,62,'trip')}<span class="tchev">${chevSvg}</span></button>
+function renderTrips(){setTimeout(tripBadge,0);$('#tripsList').innerHTML=`<button class="btn sec press addtrip" id="addTrip">${ico('plus')}Add trip</button>`+allTrips().map(t=>`<div class="card trip${S.tripOpen===t.id?' open':''}" data-tid="${t.id}"><button class="top" data-topen="${t.id}" aria-expanded="${S.tripOpen===t.id}"><div><h3>${esc(t.title)}${tChg(t)?'<span class="pill upd">Forecast changed</span>':''}</h3><div class="when">${esc(t.purpose)} · ${esc(t.dates)}${tChg(t)?` · was ${f1(tSeen()[t.id])}`:''}</div></div>${ring(t.score,62,'trip')}<span class="tchev">${chevSvg}</span></button>
  <div class="tbody"><div class="tin"><div class="brief"><b>${ico('spark')}Forecast briefing</b>${esc(t.brief)}</div>
  <div class="tl">${t.items.map(it=>{const ref=typeof it.ref==='string'?`data-alert="${it.ref}"`:!it.ref?'':it.ref.cityRep?`data-city="${it.ref.cityRep}"`:it.ref.cc?`data-country="${it.ref.cc}"`:`data-dist="${it.ref.city}:${it.ref.d}"`;return`<button class="it" ${ref}><span class="dot" style="background:${col(it.score)}"></span><div><div class="tt">${esc(it.t)}</div><div class="ti">${esc(it.title)}</div><div class="tn">${esc(it.note)}</div></div><div class="sc" style="color:${col(it.score)}">${f1(it.score)}</div></button>`}).join('')}</div>
- <button class="btn sec press" data-trip="${t.id}" style="margin-top:6px">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+
- `<div class="sec">Safety</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button><button class="btn sos-btn press" data-sos>SOS · Emergency</button><button class="btn sec press" id="shareIt">Share itinerary with security team</button><p class="src">Check-ins, alerts and sharing are simulated in this demo.</p>`}
-document.addEventListener('click',e=>{const to=e.target.closest('[data-topen]');if(to){const id=to.dataset.topen;S.tripOpen=S.tripOpen===id?null:id;$$('#tripsList .trip').forEach(c=>{const o=c.dataset.tid===S.tripOpen;c.classList.toggle('open',o);$('.top',c).setAttribute('aria-expanded',o)});if(S.tripOpen)setTimeout(()=>{const c=$(`#tripsList .trip[data-tid="${S.tripOpen}"]`);c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})},320);return}
+ <button class="btn sec press" data-trip="${t.id}" style="margin-top:6px">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+placesHtml()+`<p class="src">A trip is marked when its forecast moved by 0.5 or more since you last opened it.</p>`}
+document.addEventListener('click',e=>{const to=e.target.closest('[data-topen]');if(to){const id=to.dataset.topen;S.tripOpen=S.tripOpen===id?null:id;if(S.tripOpen)tMark(id);$$('#tripsList .trip').forEach(c=>{const o=c.dataset.tid===S.tripOpen;c.classList.toggle('open',o);$('.top',c).setAttribute('aria-expanded',o)});if(S.tripOpen)setTimeout(()=>{const c=$(`#tripsList .trip[data-tid="${S.tripOpen}"]`);c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})},320);return}
  if(e.target.closest('#checkin'))notify({title:'Check-in sent',body:`Your security team can see you checked in at 15:42 from ${hereInfo().title}.`,tag:'Aware'});if(e.target.closest('#shareIt'))notify({title:'Itinerary shared',body:'Paris and Dubai trips shared with your organisation’s Birdseye portal.',tag:'Aware'});
  const tb=e.target.closest('[data-trip]');if(tb){const t=allTrips().find(x=>x.id===tb.dataset.trip);S.win=t.fly.win;renderChips();refreshOverlays();renderNow();go('now');setDetent(1);setTimeout(()=>flyTo(t.fly.lon,t.fly.lat,t.fly.z),380)}});
 
@@ -1988,7 +2017,7 @@ function closeTop(){const sh=stack.pop();if(!sh)return;sh._off();sh.classList.re
 function closeAll(){while(stack.length)closeTop()}
 $('.dim',MOD).addEventListener('click',closeTop);
 
-function openAlert(id){const a=alertById(id);if(!a)return;const o=adjA(a);const cat=CATS[a.cat];
+function openAlert(id){const a=alertById(id);if(!a)return;if(aState(a)!=='seen'){markSeen([id]);setTimeout(()=>{renderAlerts();renderNow()},450)}const o=adjA(a);const cat=CATS[a.cat];
  const st=a.status==='Forecast'?'<span class="pill fc">Forecast</span>':a.status==='Active'?'<span class="pill act">Active</span>':'<span class="pill">Ongoing</span>';
  const html=`<div class="hero">${ring(o.s,84,band(o.s))}<div><h2>${esc(a.title)}</h2><div class="sub">${esc(a.place)}</div></div></div>
  <div class="meta">${st}<span class="pill">${esc(cat.label)}</span>${forYou(a)?'<span class="pill me">Relevant to you</span>':''}<span class="pill">${trendTxt(a.trend)}</span></div>
@@ -2058,16 +2087,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cmap]');if
 
 /* ---------- search ---------- */
 const PLACE_SEARCH=[['Dubai',55.27,25.2,9],['Bahrain',50.55,26.07,8],['Tallinn',24.75,59.44,10],['Benghazi',20.07,32.12,10],['Kyiv',30.52,50.45,9]];
-$('#searchBtn').addEventListener('click',()=>{openSheet('Search',`<div class="search">${ico('search')}<input id="sq" placeholder="Places, countries, districts, alerts" autocomplete="off" enterkeyhint="search"></div><div id="sres"></div>`,sh=>{const inp=$('#sq',sh);const res=$('#sres',sh);
- const run=()=>{const q=inp.value.trim().toLowerCase();if(!q){res.innerHTML=`<div class="sec">Try</div><div class="chips" style="margin:0">${['London','Brussels','New York','Frankfurt','Wallen','Bastille','Russia','China'].map(x=>`<button class="chip" data-sq="${x}">${x}</button>`).join('')}</div>`;return}
-  const pl=PLACE_SEARCH.filter(p=>p[0].toLowerCase().includes(q));
-  const cs=COUNTRIES.filter(c=>c.name.toLowerCase().includes(q));const as=ALERTS.filter(a=>(a.title+' '+a.place).toLowerCase().includes(q));
-  const cs2=CITY_KEYS.filter(k=>cityName(k).toLowerCase().includes(q));const ds=CITY_KEYS.flatMap(k=>Object.values(DIST(k))).filter(d=>(d.full+' '+d.note).toLowerCase().includes(q));
-  res.innerHTML=(cs2.length?`<div class="sec">City reports</div><div class="list">${cs2.map(cityRow).join('')}</div>`:'')+(pl.length?`<div class="sec">Places</div><div class="list">${pl.map(p=>`<button class="arow" data-fly="${p[1]},${p[2]},${p[3]}"><span class="cc">${ico('pin')}</span><div class="m"><b>${esc(p[0])}</b><span>Fly to on map</span></div>${chevSvg}</button>`).join('')}</div>`:'')
+function searchHtml(q){const pl=PLACE_SEARCH.filter(p=>p[0].toLowerCase().includes(q));
+ const cs=COUNTRIES.filter(c=>c.name.toLowerCase().includes(q)||c.cc.toLowerCase()===q);const as=ALERTS.filter(a=>(a.title+' '+a.place).toLowerCase().includes(q));
+ const cs2=CITY_KEYS.filter(k=>cityName(k).toLowerCase().includes(q));const ds=CITY_KEYS.flatMap(k=>Object.values(DIST(k))).filter(d=>(d.full+' '+d.note).toLowerCase().includes(q));
+ const mp=(P.places||[]).filter(p=>p.name.toLowerCase().includes(q));
+ return (cs2.length?`<div class="sec">City reports</div><div class="list">${cs2.map(cityRow).join('')}</div>`:'')+(mp.length?`<div class="sec">My places</div><div class="list">${mp.map(placeRow).join('')}</div>`:'')
+  +(pl.length?`<div class="sec">Places</div><div class="list">${pl.map(p=>`<button class="arow" data-fly="${p[1]},${p[2]},${p[3]}"><span class="cc">${ico('pin')}</span><div class="m"><b>${esc(p[0])}</b><span>Fly to on map</span></div>${chevSvg}</button>`).join('')}</div>`:'')
+  +(ds.length?`<div class="sec">Districts</div><div class="list">${ds.slice(0,10).map(d=>{const v=distScore(d.city,d.key);return`<button class="arow" data-dist="${d.city}:${d.key}">${badge(v)}<div class="m"><b>${esc(d.full)}</b><span>${esc(cityName(d.city))}</span></div>${chevSvg}</button>`}).join('')}</div>`:'')
   +(cs.length?`<div class="sec">Countries</div><div class="list">${cs.map(cRow).join('')}</div>`:'')+(as.length?`<div class="sec">Alerts</div><div class="list">${as.map(aRow).join('')}</div>`:'')
-  +(ds.length?`<div class="sec">Districts</div><div class="list">${ds.slice(0,8).map(d=>{const v=distScore(d.city,d.key);return`<button class="arow" data-dist="${d.city}:${d.key}">${badge(v)}<div class="m"><b>${esc(d.full)}</b><span>${esc(cityName(d.city))}</span></div>${chevSvg}</button>`}).join('')}</div>`:'')||'<p class="lede" style="padding:14px 2px">No results in the demo data.</p>'};
- inp.addEventListener('input',run);res.addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(b){inp.value=b.dataset.sq;run()}const f=e.target.closest('[data-fly]');if(f){const[lo,la,z]=f.dataset.fly.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),380)}});run();setTimeout(()=>inp.focus(),350)})});
-
+  ||'<p class="lede" style="padding:14px 2px">No results in the demo data.</p>'}
+document.addEventListener('click',e=>{const sq=e.target.closest('[data-sq]');if(sq){$('#cq').value=sq.dataset.sq;S.countryQ=sq.dataset.sq;renderCountries();return}
+ const f=e.target.closest('[data-fly]');if(f){const[lo,la,z]=f.dataset.fly.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),380)}});
+$('#searchBtn').addEventListener('click',()=>{closeAll();if(S.tab==='countries'){const sc=$('#v-countries .scroll');sc.scrollTo({top:0,behavior:'smooth'});$('#cq').focus();return}go('countries')});
 /* ---------- profile sheet ---------- */
 function profileHtml(){return`<div class="hero"><div class="circle glass" style="width:64px;height:64px">${ico('person')}</div><div><h2>Your profile</h2><div class="sub">Personalises every RiskScore you see</div></div></div>
  <div class="sec">Role on location</div><div>${Object.entries(ROLES).map(([k,[t,s,i]])=>`<button class="opt${P.role===k?' on':''}" data-role="${k}"><span class="oi">${ico(i)}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}</div>
@@ -2122,7 +2153,7 @@ function simulate(){const a=alertById('paris-bastille');if(!simDone){a.score=6.3
  changed();notify({title:'Forecast update · Paris 11e',body:'RiskScore for Thursday’s Bastille march rises to 6.3. Avoid Bastille and the 11e this afternoon.',tag:'Aware · Forecast',act:()=>openAlert('paris-bastille')})}
 
 /* ---------- tabs ---------- */
-function go(tab){S.tab=tab;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));setSeg($('#tabbar'),tab,'t');$('#tabbar').classList.remove('mini');$('#searchBtn').classList.remove('mini');
+function go(tab){S.tab=tab;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));setSeg($('#tabbar'),tab,'t');$('#tabbar').classList.toggle('nosel',tab==='countries');$('#searchBtn').classList.toggle('on',tab==='countries');if(tab==='safety')renderSafety();$('#tabbar').classList.remove('mini');$('#searchBtn').classList.remove('mini');
  if(tab==='now'){if(MAP)MAP.resize();layoutSheet();requestAnimationFrame(()=>{if(MAP)MAP.resize()})}}
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b){closeAll();go(b.dataset.t)}});
 $$('.view .scroll').forEach(sc=>{let ly=0;sc.addEventListener('scroll',()=>{const y=sc.scrollTop;const top=sc.parentElement.querySelector('.ptop');if(top)top.classList.toggle('scrolled',y>40);
@@ -2218,7 +2249,10 @@ function buildTrip(u){const D=destOf(u);if(!D)return null;const al=D.alerts.slic
   ...al.slice(0,3).map(a=>({t:a.when,title:a.title,score:sA(a),note:a.place,ref:a.id})),
   {t:fday(pd(u.to)),title:`Return from ${D.name}`,score:D.score,note:`${days} day${days>1?'s':''} on location`,ref:null}];
  return{id:u.id,user:true,title:D.name,purpose:'Added by you',dates:frange(u.from,u.to),from:u.from,score:D.score,trend:'flat',brief,items,fly:{lon:D.lon,lat:D.lat,z:D.z,win:'now'}}}
-function tripBadge(){const n=allTrips().length;const b=$('#tbadge');if(b){b.textContent=n;b.style.display=n?'':'none'}}
+let TSEEN=null;function tSeen(){if(!TSEEN){TSEEN=store.get('tripSeen',null);if(!TSEEN){TSEEN={};TRIPS.forEach(t=>TSEEN[t.id]=t.id==='dubai'?Math.round((t.score-0.8)*10)/10:t.score);store.set('tripSeen',TSEEN)}}return TSEEN}
+function tChg(t){const v=tSeen()[t.id];return v!=null&&Math.abs(t.score-v)>=0.5}
+function tMark(id){const t=allTrips().find(x=>x.id===id);if(!t||!tChg(t))return;tSeen()[id]=t.score;store.set('tripSeen',TSEEN);setTimeout(()=>{renderTrips();renderNow()},700)}
+function tripBadge(){const n=allTrips().filter(tChg).length;const b=$('#tbadge');if(b){b.textContent=n;b.style.display=n?'':'none'}}
 function allTrips(){return[...TRIPS.filter(t=>!HIDDEN_TRIPS.includes(t.id)),...USER_TRIPS.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(buildTrip).filter(Boolean)]}
 function destOptions(q){q=q.trim().toLowerCase();const c=CITY_KEYS.filter(k=>!q||cityName(k).toLowerCase().includes(q)).map(k=>({type:'city',k,name:cityName(k),sub:'City report · '+COUNTRIES.find(x=>x.cc===CITY_INFO[k].cc).name,v:cityOverall(k,'now')}));
  const n=COUNTRIES.filter(x=>!q||x.name.toLowerCase().includes(q)).map(x=>({type:'country',k:x.cc,name:x.name,sub:'Country profile · '+x.region,v:sC(x)}));return q?[...c,...n].slice(0,8):c}
@@ -2317,6 +2351,23 @@ function openSOS(){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.find(c=>c.
    try{if(navigator.share){await navigator.share({title:'My location',text,url});return}}catch(e){return}
    try{await navigator.clipboard.writeText(text+' '+url);notify({title:'Location copied',body:'Paste it into any message.',tag:'Aware · SOS'})}catch(e){}});
   loadHospitals($('#sosHosp',sh))})}
+async function shareLoc(){const hi=hereInfo();const url=`https://maps.apple.com/?ll=${YOU.lat},${YOU.lon}&q=My%20location`;const text=`My location: ${hi.title} (${YOU.lat.toFixed(5)}, ${YOU.lon.toFixed(5)})`;
+ try{if(navigator.share){await navigator.share({title:'My location',text,url});return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+' '+url);notify({title:'Location copied',body:'Paste it into any message.',tag:'Aware'})}catch(e){}}
+let SAFE_KEY='';
+function renderSafety(){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.find(c=>c.cc===cc);const hi=hereInfo();const hl=HOTLINE[P.nat];const key=YOU.lon.toFixed(3)+','+YOU.lat.toFixed(3);
+ if(SAFE_KEY===key&&$('#safetyPage').innerHTML)return;SAFE_KEY=key;
+ $('#safetyPage').innerHTML=`<h1 class="big">Safety</h1><p class="lede">Help, check-ins and contacts for where you are: ${esc(hi.title)}.</p>
+ <button class="btn sos-btn sos-big press" data-sos><b>SOS</b><span>Emergency call, alert your team, share position</span></button>
+ <div class="sec">Check-in</div><div class="ci-slot" data-compact="0">${ciHtml(false)}</div><button class="btn pri press" id="checkin">${ico('check')}Check in now: I’m safe</button>
+ <div class="sec">Share</div><button class="btn sec press" id="shareLoc">${ico('pin')}Share my location</button><button class="btn sec press" id="shareIt">${ico('brief')}Share itinerary with security team</button>
+ <div class="sec">Emergency numbers${C?' · '+esc(C.name):''}</div><div class="card"><div class="kvr"><span>${C?esc(C.emer):'Call local emergency services. 112 works on most mobile networks.'}</span></div></div>
+ <div class="sec">Your government’s crisis line</div><div class="card">${hl?`<div class="kvr"><span>${esc(hl[0])}</span><b>${esc(hl[1])}</b></div>`:`<div class="kvr"><span>Contact your country’s foreign ministry or nearest embassy.</span></div>`}</div>
+ <div class="sec">Your security team</div><div class="card"><div class="kvr"><span>Operations centre · 24/7 · sees your check-ins and SOS</span></div><button class="btn sec press" id="msgTeam" style="margin:10px 0 0">${ico('msg')}Message security team</button></div>
+ <div class="sec">Nearest hospitals</div><div class="list" id="safeHosp"><p class="lede" style="padding:14px;margin:0">Looking up hospitals near you…</p></div>
+ <p class="src">Demo: calls, check-ins, team messages and sharing with the team are simulated. Emergency numbers, crisis lines and hospitals are real.</p>`;
+ loadHospitals($('#safeHosp'))}
+document.addEventListener('click',e=>{if(e.target.closest('#shareLoc'))shareLoc();if(e.target.closest('#msgTeam'))notify({title:'Message sent',body:'Your security team will reply here. Typical response within 5 minutes.',tag:'Aware'})});
 async function loadHospitals(el){const x=YOU.lon,y=YOU.lat;let res=[];
  for(const s of[0.06,0.2,0.6]){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=hospital&limit=15&bounded=1&accept-language=en&viewbox=${x-s},${y+s*0.75},${x+s},${y-s*0.75}`);const j=await r.json();
   res=j.filter(h=>h.type==='hospital'||/hospital|hôpital|krankenhaus|ziekenhuis|klinikum/i.test(h.display_name)).map(h=>({n:h.name||h.display_name.split(',')[0],lon:+h.lon,lat:+h.lat,d:hav(x,y,+h.lon,+h.lat)}));if(res.length)break}catch(e){break}}
@@ -2352,7 +2403,7 @@ function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
  <div class="sec">Type</div><div class="chips" style="margin:0 0 14px;padding:0">${Object.entries(PTYPES).map(([k,[l]])=>`<button class="chip${k===type?' on':''}" data-pt="${k}">${l}</button>`).join('')}</div>
  <button class="btn pri press" id="plsave">${ico('star')}Save place</button>`,sh=>{
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){type=b.dataset.pt;$$('[data-pt]',sh).forEach(x=>x.classList.toggle('on',x===b))}});
-  $('#plsave',sh).addEventListener('click',()=>{const n=$('#plname',sh).value.trim()||PTYPES[type][0];P.places.push({id:'p'+Date.now(),name:n,type,lon:+lon.toFixed(5),lat:+lat.toFixed(5)});saveP();closeTop();buildMarkers();renderNow();
+  $('#plsave',sh).addEventListener('click',()=>{const n=$('#plname',sh).value.trim()||PTYPES[type][0];P.places.push({id:'p'+Date.now(),name:n,type,lon:+lon.toFixed(5),lat:+lat.toFixed(5)});saveP();closeTop();buildMarkers();renderNow();renderTrips();
    notify({title:'Place saved',body:`${n} is now on your watch list.`,tag:'Aware'})});setTimeout(()=>$('#plname',sh).focus(),350)})}
 function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=placeScore(p);
  openSheet(PTYPES[p.type][0],`<div class="hero">${s.v!=null?ring(s.v,84,band(s.v)):`<div class="circle glass" style="width:84px;height:84px">${ico('star')}</div>`}<div><h2>${esc(p.name)}</h2><div class="sub">${esc(s.i.title||'Saved place')} · ${esc(winLabel(S.win))}</div></div></div>
@@ -2362,7 +2413,7 @@ function openPlace(id){const p=P.places.find(x=>x.id===id);if(!p)return;const s=
 document.addEventListener('click',e=>{const a=e.target.closest('[data-place]');if(a){openPlace(a.dataset.place);return}
  if(e.target.closest('[data-addplace]')){openSavePlace(YOU.lon,YOU.lat);return}
  const f=e.target.closest('[data-plfly]');if(f){const p=P.places.find(x=>x.id===f.dataset.plfly);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(p.lon,p.lat,14.5),380);return}
- const d=e.target.closest('[data-pldel]');if(d){P.places=P.places.filter(x=>x.id!==d.dataset.pldel);saveP();closeTop();buildMarkers();renderNow()}});
+ const d=e.target.closest('[data-pldel]');if(d){P.places=P.places.filter(x=>x.id!==d.dataset.pldel);saveP();closeTop();buildMarkers();renderNow();renderTrips()}});
 function placeMarkers(){P.places.forEach(p=>{const el=markerEl('mypl',`<i>${ico(PTYPES[p.type][1])}</i><span>${esc(p.name)}</span>`);el.addEventListener('click',e=>{e.stopPropagation();openPlace(p.id)});MARKERS.push(new maplibregl.Marker({element:el,anchor:'left',offset:[-13,0]}).setLngLat([p.lon,p.lat]).addTo(MAP))})}
 
 /* ---------- v5: daily briefing ---------- */
