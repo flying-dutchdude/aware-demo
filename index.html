@@ -675,6 +675,10 @@ html.deck .ptop.scrolled{background:linear-gradient(180deg,#0b2b38 0%,rgba(11,43
 .page{padding-top:calc(var(--sat) + 22px)}
 .page>h1.big:first-child{margin:0 60px 8px 2px;min-height:44px;display:flex;align-items:center}
 .opt.compact{padding-top:9px;padding-bottom:9px;margin-bottom:6px}
+/* v28: role details fold out; onboarding dots higher */
+.optdet{margin:-2px 0 10px;animation:fade .35s var(--ease)}
+#onb .st{padding-bottom:12px}
+#onb>.dots{margin:0 0 calc(var(--sab) + 26px)}
 
 </style>
 </head>
@@ -2239,7 +2243,7 @@ const trendArrow=t=>t==='up'?'<span class="tr up">↑</span>':t==='down'?'<span 
 const chevSvg=`<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1 1 6 6-6 6"/></svg>`;
 
 /* ---------- profile + personalisation ---------- */
-const ROLES={business:['Business travel','Meetings, offices, hotels','brief'],aircrew:['Aircrew','Layovers, airports, crew hotels','plane'],field:['Field operations','Sites, ports, remote locations','wrench']};
+const ROLES={business:['Business travel','Meetings, offices, hotels','brief'],aircrew:['Aircrew','Layovers, airports, crew hotels','plane']};
 const NATS={NL:'Netherlands',US:'United States',GB:'United Kingdom',DE:'Germany',FR:'France'};
 const DEFP={role:'business',nat:'NL',lgbtq:false,solo:false,gender:'na',exp:'some',drive:false,sector:'other',hq:'nl',level:'staff',thr:4,done:false};
 const SECTORS={other:'Other / not listed',defence:'Defence & dual-use',semis:'Semiconductors & deep tech',energy:'Energy & critical infrastructure',mining:'Mining & resources',finance:'Financial services',pharma:'Pharma & biotech',gov:'Government & diplomacy',media:'Media & NGOs',aviation:'Aviation & transport'};
@@ -2268,15 +2272,17 @@ const PF_TOG=[['drive','Driving yourself','Self-drive or rental car instead of a
 const empHtml=(pre,compact)=>`<div class="selrow" style="border:0"><div><b>Sector</b></div><select id="${pre}sec">${Object.entries(SECTORS).map(([k,v])=>`<option value="${k}"${P.sector===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="selrow"><div><b>Headquarters</b></div><select id="${pre}hq">${Object.entries(HQS).map(([k,v])=>`<option value="${k}"${P.hq===k?' selected':''}>${v}</option>`).join('')}</select></div>${pfHtml('level')}
  ${compact?'':`<p class="src" style="margin:4px 0 8px">Who you work for changes who might target you: espionage against high-IP firms, protests against some nationalities of employer, kidnap risk for energy and mining staff. In the business version your organisation sets this centrally.</p>`}`;
+const hqHtml=(pre,label)=>`<div class="selrow" style="border:0"><div><b>${label}</b></div><select id="${pre}hq">${Object.entries(HQS).map(([k,v])=>`<option value="${k}"${P.hq===k?' selected':''}>${v}</option>`).join('')}</select></div>`;
+function workHtml(pre,compact){return Object.entries(ROLES).map(([k,[t,sub,i]])=>{const on=P.role===k;return`<button class="opt${compact?' compact':''}${on?' on':''}" data-role="${k}"><span class="oi">${ico(i)}</span><span><b>${t}</b><span>${sub}</span></span></button>`+(on?`<div class="card optdet">${k==='aircrew'?hqHtml(pre,'Airline headquarters')+`<p class="src" style="margin:2px 0 8px">Where your airline is based changes how you may be targeted, for example US or Israeli carriers in the Middle East.</p>`:empHtml(pre,compact)}</div>`:'')}).join('')}
+function setRole(r,root,pre){const was=P.role;P.role=r;if(r==='aircrew'){P.sector='aviation';P.level='staff'}else if(was==='aircrew'&&P.sector==='aviation')P.sector='other';const el=$('#'+pre+'work',root);if(el)el.innerHTML=workHtml(pre,pre==='o')}
 const pfTogHtml=()=>PF_TOG.map(([k,t,sub])=>`<div class="tog"><div><b>${t}</b><span>${sub}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('');
 function pfClick(e,root){const b=e.target.closest('[data-pf]');if(!b)return false;P[b.dataset.pf]=b.dataset.v;$$(`[data-pf="${b.dataset.pf}"]`,root).forEach(x=>x.classList.toggle('on',x===b));return true}
-let P=Object.assign({},DEFP,store.get('profile',{}));if(P.vip&&P.level==='staff')P.level='exec';delete P.vip;if(P.role==='security'){P.role='business';if(P.sector==='other')P.sector='defence'}if(P.role==='aircrew'&&P.sector==='other')P.sector='aviation';
+let P=Object.assign({},DEFP,store.get('profile',{}));if(P.vip&&P.level==='staff')P.level='exec';delete P.vip;if(P.role==='security'){P.role='business';if(P.sector==='other')P.sector='defence'}if(P.role==='aircrew'&&P.sector==='other')P.sector='aviation';if(!['business','aircrew'].includes(P.role))P.role='business';
 const saveP=()=>store.set('profile',P);
 function adjA(a){const adj=[];
  if(P.nat==='US'&&a.tags.includes('us'))adj.push(['US citizen: US interests targeted',0.5]);
  if(P.role==='aircrew'&&a.tags.includes('aircrew'))adj.push(['Aircrew: operational exposure',0.3]);
  if(P.sector==='defence'&&a.tags.includes('defence'))adj.push(['Defence employer: sector targeted',0.6]);
- if(P.role==='field'&&a.tags.includes('maritime'))adj.push(['Field operations near ports',0.3]);
  if(P.solo&&a.tags.includes('night'))adj.push(['Solo or late-night movement',0.4]);
  if(P.gender==='f'&&(a.tags.includes('night')||a.cat==='crime'))adj.push(['Women travellers: harassment and night-time risk',a.tags.includes('night')?0.4:0.2]);
  if(P.gender==='m'&&a.tags.includes('night')&&a.cat==='crime')adj.push(['Men: street violence at night',0.2]);
@@ -2684,7 +2690,7 @@ document.addEventListener('click',e=>{const sq=e.target.closest('[data-sq]');if(
 $('#searchBtn').addEventListener('click',()=>{closeAll();if(S.tab==='countries'){const sc=$('#v-countries .scroll');sc.scrollTo({top:0,behavior:'smooth'});$('#cq').focus();return}go('countries')});
 /* ---------- profile sheet ---------- */
 function profileHtml(){return`<div class="hero"><div class="circle glass" style="width:64px;height:64px">${ico('person')}</div><div><h2>Your profile</h2><div class="sub">Personalises every RiskScore you see</div></div></div>
- <div class="sec">Your work</div><div>${Object.entries(ROLES).map(([k,[t,s,i]])=>`<button class="opt${P.role===k?' on':''}" data-role="${k}"><span class="oi">${ico(i)}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}</div><div class="card" style="margin-top:8px">${empHtml('p')}</div>
+ <div class="sec">Your work</div><div id="pwork">${workHtml('p')}</div>
  <div class="sec">Notifications</div><div class="card"><div class="tog" style="border:0"><div><b>Daily briefing at 07:00</b><span>Your position, places, trips and what is coming up</span></div><button class="sw${P.brief?' on':''}" data-sw="brief" aria-label="Daily briefing"></button></div></div><div class="sec">Personal factors</div><div class="card">
  <div class="selrow"><div><b>Nationality</b></div><select id="pnat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="tog"><div><b>LGBTQ+ considerations</b><span>Weigh legal status and social attitudes in country scores</span></div><button class="sw${P.lgbtq?' on':''}" data-sw="lgbtq" aria-label="LGBTQ+ considerations"></button></div>
@@ -2693,10 +2699,10 @@ function profileHtml(){return`<div class="hero"><div class="circle glass" style=
  <div class="tog" style="display:block;border:0"><div style="display:flex;justify-content:space-between"><b>Alert threshold</b><b id="thrv">${f1(P.thr)}</b></div><span style="color:var(--ink3);font-size:12.5px">Only alerts at or above this RiskScore reach “For you”</span><input type="range" class="range" id="pthr" min="2" max="7" step="0.5" value="${P.thr}"></div></div>
  <div class="priv">${ico('lock')}<span>Stored on this device only. Used to rank relevance for you, never to profile you. EU-hosted in production.</span></div>`}
 function roleSector(root,pre){if(P.role==='aircrew'&&P.sector==='other'){P.sector='aviation';const el=$('#'+pre+'sec',root);if(el)el.value='aviation'}}
-function bindProfile(sh){sh.addEventListener('click',e=>{if(pfClick(e,sh)){changed();return}const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',sh).forEach(x=>x.classList.toggle('on',x===r));roleSector(sh,'p');changed()}
+function bindProfile(sh){sh.addEventListener('click',e=>{if(pfClick(e,sh)){changed();return}const r=e.target.closest('[data-role]');if(r){setRole(r.dataset.role,sh,'p');changed()}
   const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw]);changed()}});
  const n=$('#pnat',sh);if(n)n.addEventListener('change',()=>{P.nat=n.value;changed()});
- const ps=$('#psec',sh);if(ps)ps.addEventListener('change',()=>{P.sector=ps.value;changed()});const ph=$('#phq',sh);if(ph)ph.addEventListener('change',()=>{P.hq=ph.value;changed()});
+ sh.addEventListener('change',e=>{if(e.target.id==='psec'){P.sector=e.target.value;changed()}if(e.target.id==='phq'){P.hq=e.target.value;changed()}});
  const t=$('#pthr',sh);if(t)t.addEventListener('input',()=>{P.thr=+t.value;$('#thrv',sh).textContent=f1(P.thr);changed()})}
 function changed(){saveP();refreshOverlays();renderNow();renderAlerts();renderCountries();renderTrips()}
 $$('.avatarBtn').forEach(b=>b.addEventListener('click',()=>openSheet('Profile',profileHtml(),bindProfile)));
@@ -2751,7 +2757,7 @@ const ONB=$('#onb');
 function showOnb(step){ONB.classList.add('on');
  ONB.innerHTML=`<button class="skip" id="oskip">Skip</button>
  <div class="st${step===0?' on':''}"><img class="logo" src="${LOGO_FULL}" alt="Manukai"><h1>See tomorrow’s threats. Take action today.</h1><p class="lead">Aware is your personal early-warning layer: forecasts for where you are and where you are going, scored for you.</p><div class="grow"></div><button class="btn pri press" data-on="1">Get started</button><p class="src" style="text-align:center">Interactive demo with illustrative data</p></div>
- <div class="st${step===1?' on':''}"><h1>Your work</h1><p class="lead">What you do and who you work for decide which threats matter most.</p>${Object.entries(ROLES).map(([k,[t,s,i]])=>`<button class="opt compact${P.role===k?' on':''}" data-role="${k}"><span class="oi">${ico(i)}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}<div class="card" style="margin-top:6px">${empHtml('o',1)}</div><p class="src" style="margin:6px 2px 0">Sector and headquarters only, never the company name.</p><div class="grow"></div><button class="btn pri press" data-on="2">Continue</button></div>
+ <div class="st${step===1?' on':''}"><h1>Your work</h1><p class="lead">What you do and who you work for decide which threats matter most.</p><div id="owork">${workHtml('o',1)}</div><p class="src" style="margin:6px 2px 0">Sector and headquarters only, never the company name.</p><div class="grow"></div><button class="btn pri press" data-on="2">Continue</button></div>
  <div class="st${step===2?' on':''}"><h1>Make it personal</h1><p class="lead">Risk is not the same for everyone. Add what is relevant to you.</p><div class="card">
   <div class="selrow"><div><b>Nationality</b></div><select id="onat">${Object.entries(NATS).map(([k,v])=>`<option value="${k}"${P.nat===k?' selected':''}>${v}</option>`).join('')}</select></div>
   ${pfHtml('gender')}${pfHtml('exp')}</div>
@@ -2763,7 +2769,7 @@ function showOnb(step){ONB.classList.add('on');
  <div class="dots">${[0,1,2,3].map(i=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>`;
  $('#oskip').addEventListener('click',finishOnb)}
 ONB.addEventListener('click',e=>{const n=e.target.closest('[data-on]');if(n){if(n.dataset.on==='done')finishOnb();else showOnb(+n.dataset.on);return}if(pfClick(e,ONB))return;
- const r=e.target.closest('[data-role]');if(r){P.role=r.dataset.role;$$('[data-role]',ONB).forEach(x=>x.classList.toggle('on',x===r));roleSector(ONB,'o')}
+ const r=e.target.closest('[data-role]');if(r){setRole(r.dataset.role,ONB,'o')}
  const w=e.target.closest('[data-sw]');if(w){P[w.dataset.sw]=!P[w.dataset.sw];w.classList.toggle('on',P[w.dataset.sw])}});
 ONB.addEventListener('change',e=>{if(e.target.id==='onat')P.nat=e.target.value;if(e.target.id==='osec')P.sector=e.target.value;if(e.target.id==='ohq')P.hq=e.target.value});
 function finishOnb(){P.done=true;saveP();ONB.classList.remove('on');changed();setTimeout(()=>{setDetent(1);if(MAP)MAP.resize();notify({title:'Aware is watching your trips',body:`${allTrips().length} upcoming trip${allTrips().length===1?'':'s'} · 1 forecast update since yesterday.`,tag:'Aware'})},500)}
