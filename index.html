@@ -157,7 +157,8 @@ svg{display:block}
 /* cards + rows */
 .card{border-radius:24px;background:rgba(255,255,255,.055);border:.5px solid var(--line);padding:14px 14px}
 .card+.card,.card+.sec,.sec+.card{margin-top:12px}
-.sec{font:700 13px var(--ui);color:var(--ink3);margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec{font:700 13px var(--ui);color:var(--ink3)}
+.sec:not(.btn){margin:20px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
 .sec a{color:var(--cyan);font-weight:600;cursor:pointer}
 .here{display:flex;gap:14px;align-items:center}
 .here h3{margin:0;font:700 19px/1.15 var(--disp)}
@@ -589,7 +590,7 @@ html.deck #dock::after{display:none}
 #tabbar .sosl{font-style:normal;color:#ff6b8a;font-weight:800}
 #tabbar button.sos-on::after{content:"";position:absolute;top:8px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px rgba(6,26,34,.9);animation:cipulse 1.2s ease-in-out infinite}
 .emc .btn{margin:10px 0 2px}
-.sos-hold{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:120px;margin:14px 0 8px;border:0;border-radius:28px;color:#fff;background:linear-gradient(180deg,#ff5b7f,#d81f4b);box-shadow:0 8px 26px rgba(216,31,75,.38);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.sos-hold{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:120px;margin:12px 0 8px;border:0;border-radius:28px;color:#fff;background:linear-gradient(180deg,#ff5b7f,#d81f4b);box-shadow:0 8px 26px rgba(216,31,75,.38);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
 .sos-hold b{position:relative;font:900 34px/1 var(--disp);letter-spacing:.14em}
 .sos-hold span{position:relative;font-size:13.5px;font-weight:600;opacity:.92}
 .sos-hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.32);transition:none}
@@ -716,7 +717,7 @@ html.deck .aacts button{border-radius:8px}
 .sgv.go{background:rgba(127,214,106,.13);border-color:#7fd66a}.sgv.care{background:rgba(230,212,60,.13);border-color:#e6d43c}.sgv.recon{background:rgba(255,150,60,.14);border-color:#ff963c}.sgv.no{background:rgba(255,74,90,.15);border-color:#ff4a5a}
 #exTry{align-items:center;flex-wrap:wrap;overflow:visible}.chl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 2px 0 4px}
 /* v30: report a situation */
-.btn.rep-btn{background:linear-gradient(180deg,#ffa24a,#e8711c);color:#1a0f05;border:0;font-weight:700;box-shadow:0 6px 18px rgba(232,113,28,.3);margin-top:14px}
+.btn.rep-btn{background:linear-gradient(180deg,#ffa24a,#e8711c);color:#1a0f05;border:0;font-weight:700;box-shadow:0 6px 18px rgba(232,113,28,.3);margin-top:12px}
 .btn.rep-btn svg{stroke:#1a0f05}
 .brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16);color:#ffa24a}
 .rp-danger{border:1px solid rgba(255,74,121,.35);background:rgba(255,74,121,.08);border-radius:16px;padding:12px 14px;margin:4px 0 6px}
@@ -741,10 +742,13 @@ html.deck .aacts button{border-radius:8px}
 .brf-row .brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16)!important;color:#ffa24a!important}
 .search .sclear{flex:none;border:0;background:none;padding:0;width:28px;height:28px;margin-right:-6px;display:grid;place-items:center;color:var(--ink2);cursor:pointer}.search .sclear[hidden]{display:none}.search .sclear svg{width:18px;height:18px;opacity:.75}
 /* v31: spacing consistency. .btn.sec used to inherit the section-header margins of .sec */
-.btn.sec{margin:0}
 .btn+.btn,.vbtns+.btn,.btn+.vbtns{margin-top:10px}
 .card+.btn,.list+.btn,.card+.vbtns,.list+.vbtns,.btn+.card,.btn+.list,.vbtns+.card,.vbtns+.list{margin-top:12px}
 .vbtns{margin:12px 0}.vbtns:last-child{margin-bottom:0}.vbtns+.vbtns{margin-top:-2px}
+.vbtns .btn+.btn{margin-top:0}
+.bigrisk .br{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bigrisk .br b{display:inline;font-size:14px}.bigrisk small{display:block;color:var(--ink3);font-size:12.5px;margin-top:1px}
+.arow .m .ptag{display:inline-block;align-self:flex-start;margin-top:4px;font-style:normal}
+.arow .m{min-width:0}
 
 </style>
 </head>
@@ -2310,6 +2314,7 @@ const IC={
  wrench:'<path d="M14.5 5.5a4.2 4.2 0 0 0 4.9 5.6L11 19.5a2.1 2.1 0 0 1-3-3l8.4-8.4a4.2 4.2 0 0 0-1.9-2.6z"/>',
  star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+ download:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
  msg:'<path d="M4 5.5h16v10H9l-5 4v-14z"/>',
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
@@ -2644,7 +2649,7 @@ function renderTrips(){setTimeout(tripBadge,0);const wt=S.wTab||'trips';const se
  $('#tripsList').innerHTML=seg+`<div class="vbtns" style="margin-top:0"><button class="btn sec press addtrip" id="addTrip" style="margin:0">${ico('plus')}Add trip</button><button class="btn sec press" data-import style="margin:0">Import trips</button></div>`+allTrips().map(t=>`<div class="card trip${S.tripOpen===t.id?' open':''}" data-tid="${t.id}"><button class="top" data-topen="${t.id}" aria-expanded="${S.tripOpen===t.id}"><div><h3>${esc(t.title)}${tChg(t)?'<span class="pill upd">Forecast changed</span>':''}</h3><div class="when">${esc(t.purpose)} · ${esc(t.dates)}${tChg(t)?` · was ${f1(tSeen()[t.id])}`:''}</div></div>${P.offline&&P.offline[t.id]?'<span class="offl">Offline ready</span>':''}${ring(t.score,62)}<span class="tchev">${chevSvg}</span></button>
  <div class="tbody"><div class="tin"><div class="brief"><b>${ico('spark')}Forecast briefing</b>${esc(t.brief)}${bigRisk(t)}</div>
  ${tlHtml(t)}
- <div class="vbtns"><button class="btn sec press" data-tshare="${t.id}">${ico('pin')}Share trip</button><button class="btn sec press" data-toff="${t.id}">${P.offline&&P.offline[t.id]?ico('check')+'Saved offline':'Save offline'}</button></div><button class="btn sec press" data-trip="${t.id}" style="margin-top:6px">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+`<p class="src">A trip is marked when its forecast moved by 0.5 or more since you last opened it.</p>`}
+ <div class="vbtns"><button class="btn sec press" data-tshare="${t.id}">${ico('pin')}Share trip</button><button class="btn sec press" data-toff="${t.id}">${P.offline&&P.offline[t.id]?ico('check')+'Saved offline':ico('download')+'Save offline'}</button></div><button class="btn sec press" data-trip="${t.id}">${ico('map')}Show trip on map</button><button class="btn sec press" data-tdel="${t.id}">${ico('trash')}Remove trip</button></div></div></div>`).join('')+`<p class="src">A trip is marked when its forecast moved by 0.5 or more since you last opened it.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b){S.wTab=b.dataset.wt;renderTrips();const sc=$('#v-trips .scroll');if(sc)sc.scrollTop=0}});
 document.addEventListener('click',e=>{const to=e.target.closest('[data-topen]');if(to){const id=to.dataset.topen;S.tripOpen=S.tripOpen===id?null:id;if(S.tripOpen)tMark(id);$$('#tripsList .trip').forEach(c=>{const o=c.dataset.tid===S.tripOpen;c.classList.toggle('open',o);$('.top',c).setAttribute('aria-expanded',o)});if(S.tripOpen)setTimeout(()=>{const c=$(`#tripsList .trip[data-tid="${S.tripOpen}"]`);c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})},320);return}
  if(e.target.closest('#checkin'))notify({title:'Check-in sent',body:`Your security team can see you checked in at 15:42 from ${hereInfo().title}.`,tag:'Aware'});if(e.target.closest('#shareIt'))notify({title:'Itinerary shared',body:'Paris and Dubai trips shared with your organisation’s Birdseye portal.',tag:'Aware'});
@@ -2747,7 +2752,7 @@ function openCountry(cc){const c=COUNTRIES.find(x=>x.cc===cc);if(!c)return;const
  <div class="sec">Democracy, rights and stability</div><div class="card">${idx.map(([n,v,p,s])=>`<div class="idx"><b>${n}</b><span class="val">${esc(v)}</span>${p!=null?`<span class="t"><i style="width:${clamp(p,2,100).toFixed(0)}%"></i></span>`:''}<small>${esc(s)}</small></div>`).join('')}</div>
  <div class="sec">Beyond the travel advice</div><div class="card"><ul class="ul">${c.keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>
  <div class="sec">Emergency numbers</div><div class="card" style="font:700 20px var(--disp)">${esc(c.emer)}</div>
- <button class="btn pri press" data-shouldgo="country:${c.cc}" style="margin-top:12px">${ico('spark')}Should I go?</button><div style="margin-top:8px"><button class="btn sec press" data-cmap="${c.cc}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="Country: ${esc(c.name)}">${ico('msg')}Feedback on this profile</button></div>
+ <button class="btn pri press" data-shouldgo="country:${c.cc}">${ico('spark')}Should I go?</button><div style="margin-top:8px"><button class="btn sec press" data-cmap="${c.cc}">${ico('map')}Show on map</button><button class="btn sec press" data-fb="Country: ${esc(c.name)}">${ico('msg')}Feedback on this profile</button></div>
  <p class="src">Indices: ${esc(INDEX_SOURCES)}.<br>Overall RiskScore and sub-scores: Manukai assessment, illustrative demo values.</p>`;
  openSheet('Country profile',html)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmap]');if(!b)return;const cc=b.dataset.cmap;const c=COUNTRIES.find(x=>x.cc===cc);closeAll();go('now');setDetent(1);
@@ -3069,7 +3074,7 @@ function renderSafety(force){const cc=nearCC(YOU.lon,YOU.lat);const C=COUNTRIES.
  const num=C?((C.emer.match(/\d{2,4}/)||[null])[0]):'112';
  $('#safetyPage').innerHTML=`<h1 class="big">Safety</h1><p class="lede">${esc(hi.title)} · ${YOU.lat.toFixed(4)}, ${YOU.lon.toFixed(4)}</p>
  <div class="sec">Emergency numbers${C?' · '+esc(C.name):''}</div><div class="card emc">
-  <div class="kvr"><span>${C?esc(C.emer):'Local emergency services. 112 works on most mobile networks.'}</span></div>
+  <div class="kvr"><span>${C?(/^[\s\d/]+$/.test(C.emer)?'Police, fire and ambulance: '+esc(C.emer.trim()):esc(C.emer)):'Local emergency services. 112 works on most mobile networks.'}</span></div>
   <button class="btn sec press" id="callEm">${ico('bell')}Call ${esc(num||'112')}</button>
   <div class="kvr" style="margin-top:6px">${hl?`<span>${esc(hl[0])}</span><b>${esc(hl[1])}</b>`:`<span>Your foreign ministry or nearest embassy</span>`}</div></div>
  <button class="btn pri press" id="alertTeam">${ico('shield')}Alert my security team</button>
@@ -3126,7 +3131,7 @@ if(!store.get('placesSeed3',false)){store.set('placesSeed3',true);const drop=['p
  const rest=P.places.filter(p=>!drop.includes(p.id)&&!top.some(t=>t.id===p.id));rest.sort((a,b)=>(fixed.indexOf(a.id)<0?99:fixed.indexOf(a.id))-(fixed.indexOf(b.id)<0?99:fixed.indexOf(b.id)));P.places=top.concat(rest);saveP()}
 const PTYPES={hotel:['Hotel','brief'],office:['Office','shield'],meeting:['Meeting','msg'],venue:['Venue','star'],embassy:['Embassy','lock'],home:['Home','pin'],other:['Place','star']};
 function placeScore(p){const i=infoAt(p.lon,p.lat);const na=ALERTS.filter(a=>!a.noMap&&visibleOnMap(a)&&hav(p.lon,p.lat,a.lon,a.lat)<=2);const top=na.reduce((m,a)=>Math.max(m,sA(a)),0);return{i,v:i.v!=null?Math.max(i.v,top*0.9):top||null,na}}
-function placeRow(p){const s=placeScore(p);const over=s.v!=null&&s.v>=P.thr;return`<button class="arow" data-place="${p.id}">${s.v!=null?badge(s.v):`<span class="cc">${ico(PTYPES[p.type][1])}</span>`}<div class="m"><b>${esc(p.name)}</b><span>${esc(PTYPES[p.type][0])}${s.i.title?' · '+esc(s.i.title):''}${s.na.length?` · ${s.na.length} alert${s.na.length>1?'s':''} within 2 km`:''}</span></div>${over?'<span class="ptag">Above threshold</span>':''}${chevSvg}</button>`}
+function placeRow(p){const s=placeScore(p);const over=s.v!=null&&s.v>=P.thr;return`<button class="arow" data-place="${p.id}">${s.v!=null?badge(s.v):`<span class="cc">${ico(PTYPES[p.type][1])}</span>`}<div class="m"><b>${esc(p.name)}</b><span>${esc(PTYPES[p.type][0])}${s.i.title?' · '+esc(s.i.title):''}${s.na.length?` · ${s.na.length} alert${s.na.length>1?'s':''} within 2 km`:''}</span>${over?'<em class="ptag">Above threshold</em>':''}</div>${chevSvg}</button>`}
 function placesHtml(){return`<div class="sec">My places<a data-addplace>Add</a></div>${P.places.length?`<div class="list">${P.places.map(placeRow).join('')}</div>`:`<p class="lede" style="margin:0 2px 8px">Long-press the map to save your hotel, office or meeting places. Aware warns you when risk there passes your threshold.</p>`}`}
 function openSavePlace(lon,lat){let type='hotel';const g=infoAt(lon,lat);
  openSheet('Save place',`<p class="p" style="margin-top:0;color:var(--ink2)">${esc(g.title||'Selected location')} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>
@@ -3209,7 +3214,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-afollow]');i
 /* --- trips: timeline, biggest risk, share, offline, import --- */
 function tlItem(it){const ref=typeof it.ref==='string'?`data-alert="${it.ref}"`:!it.ref?'':it.ref.cityRep?`data-city="${it.ref.cityRep}"`:it.ref.cc?`data-country="${it.ref.cc}"`:`data-dist="${it.ref.city}:${it.ref.d}"`;return`<button class="it" ${ref}><span class="dot" style="background:${col(it.score)}"></span><div><div class="tt">${esc(it.t)}</div><div class="ti">${esc(it.title)}</div><div class="tn">${esc(it.note)}</div></div><div class="sc" style="color:${col(it.score)}">${f1(it.score)}</div></button>`}
 function tlHtml(t){const it=t.items||[];if(it.length<=3)return`<div class="tl">${it.map(tlItem).join('')}</div>`;return`<div class="tl">${it.slice(0,2).map(tlItem).join('')}</div><details class="more tlmore"><summary>Show full itinerary (${it.length-2} more)</summary><div class="tl">${it.slice(2).map(tlItem).join('')}</div></details>`}
-function bigRisk(t){const it=(t.items||[]).slice().sort((a,b)=>b.score-a.score)[0];return it?`<div class="bigrisk"><span>Biggest risk on this trip</span><b>${esc(it.title)}</b> · ${esc(it.t)} · <em style="color:${col(it.score)}">${f1(it.score)}</em></div>`:''}
+function bigRisk(t){const it=(t.items||[]).slice().sort((a,b)=>b.score-a.score)[0];return it?`<div class="bigrisk"><span>Biggest risk on this trip</span><div class="br"><b>${esc(it.title)}</b><em style="color:${col(it.score)}">${f1(it.score)}</em></div><small>${esc(it.t)}</small></div>`:''}
 if(!P.offline)P.offline={};
 document.addEventListener('click',e=>{let b=e.target.closest('[data-toff]');if(b){const id=b.dataset.toff;P.offline[id]=!P.offline[id];saveP();const t=allTrips().find(x=>x.id===id);if(P.offline[id])notify({title:'Saved for offline use',body:`${t?t.title:'Trip'}: briefing, emergency numbers, hospitals and map area stored on your phone (about 18 MB).`,tag:'Aware'});renderTrips();return}
  b=e.target.closest('[data-tshare]');if(b){const t=allTrips().find(x=>x.id===b.dataset.tshare);openSheet('Share trip',`<div class="hero"><div class="circle glass" style="width:64px;height:64px">${ico('pin')}</div><div><h2>${esc(t.title)}</h2><div class="sub">${esc(t.dates)}</div></div></div>
@@ -3234,7 +3239,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lshare]');
 /* --- notifications --- */
 ['nHigh','nTrips','nArrive','nQuiet'].forEach((k,i)=>{if(P[k]==null)P[k]=i>0});
 function notifHtml(){const T=[['nHigh','Only High and Severe','Notify at RiskScore 6.0 and above instead of your alert threshold'],['nTrips','Pre-trip briefings','72 hours and 24 hours before you leave'],['nArrive','Arrival briefing','When you land: three things to know'],['nQuiet','Quiet hours 22:00–07:00','Only alerts that need action now come through']];
- return T.map(([k,t,s])=>`<div class="tog"><div><b>${t}</b><span>${s}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('')+`<button class="btn sec press" data-sim="pretrip" style="margin:10px 0 4px">${ico('bell')}Preview a notification</button>`}
+ return T.map(([k,t,s])=>`<div class="tog"><div><b>${t}</b><span>${s}</span></div><button class="sw${P[k]?' on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('')+`<button class="btn sec press" data-sim="pretrip" style="margin:12px 0 0">${ico('bell')}Preview a notification</button>`}
 /* --- simulations from the Manukai menu --- */
 function nextTrip(){return allTrips().map(t=>[t,tripFrom(t)]).filter(x=>x[1]==null||x[1]>=0).sort((a,b)=>(a[1]??99)-(b[1]??99)).map(x=>x[0])[0]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sim]');if(!b)return;const k=b.dataset.sim;closeAll();
