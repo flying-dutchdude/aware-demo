@@ -1638,6 +1638,33 @@ Object.assign(CITY_META,{
  BHD:{'Centrum':[1.8,0.6,0.3,'Village centre, very low risk.']}
 });
 
+/* v15: Grand Paris communes (petite couronne + CDG and Orly), geo.api.gouv.fr at runtime */
+const PARX_DEPTS={'92':'Hauts-de-Seine','93':'Seine-Saint-Denis','94':'Val-de-Marne','95':'Val-d’Oise','77':'Seine-et-Marne','91':'Essonne'};
+const PARX_ONLY={'95':['95527','95277','95280','95612','95633','95088','95268','95585','95019','95680','95212','95154'],'77':['77282','77291','77294','77123'],'91':['91479','91027','91689','91432','91161','91377','91326']};
+const PARX_DEF={'92':[2.8,1.0,0.5,'Mostly residential, low to moderate risk.'],'93':[4.2,1.4,0.7,'Higher crime than inner Paris; riots spread here in 2005 and 2023.'],'94':[3.2,1.0,0.6,'Residential, moderate risk.'],'95':[3.2,0.8,0.5,'Around Charles de Gaulle: residential and logistics.'],'77':[3.0,0.8,0.5,'Around Charles de Gaulle: residential and logistics.'],'91':[2.8,0.8,0.5,'Around Orly: residential and logistics.']};
+const PARX_META={
+ 'Saint-Denis':[5.6,2.0,0.9,'Stade de France and the basilica: street robbery around the stations, drug dealing, big crowds on event days.'],
+ 'Saint-Ouen-sur-Seine':[5.0,1.2,0.8,'Flea market: pickpocketing; open drug-dealing points in some estates.'],
+ 'Aubervilliers':[5.2,1.2,0.8,'High street crime and drug dealing.'],'La Courneuve':[5.2,1.2,0.8,'High street crime and drug dealing.'],
+ 'Sevran':[5.6,1.2,0.9,'Drug-related shootings in recent years.'],'Bobigny':[5.0,1.4,0.8,'Prefecture and court; higher street crime.'],
+ 'Aulnay-sous-Bois':[5.0,1.2,0.8,'Higher street crime in the northern estates.'],'Clichy-sous-Bois':[4.8,1.4,0.8,'Where the 2005 riots began; higher crime.'],
+ 'Stains':[5.0,1.2,0.8,'High street crime.'],'Montreuil':[4.0,1.4,0.7,'Mixed: lively centre, higher crime in some estates.'],'Pantin':[4.2,1.0,0.7,'Higher crime near the canal and Porte de Pantin.'],
+ 'Le Blanc-Mesnil':[4.6,1.2,0.7,'Higher street crime.'],'Tremblay-en-France':[4.0,1.0,0.6,'Southern edge of Charles de Gaulle; cargo and logistics zones.'],'Villepinte':[4.0,1.0,0.6,'Paris Nord Villepinte exhibition centre: crowds on show days.'],
+ 'Puteaux':[2.8,1.6,0.5,'La Défense business district: pickpocketing, heavy security presence.'],'Courbevoie':[2.8,1.4,0.5,'La Défense business district: pickpocketing.'],
+ 'Nanterre':[4.0,1.8,0.7,'Prefecture; the 2023 riots started here.'],'Neuilly-sur-Seine':[1.6,0.6,0.3,'Affluent residential, very low risk.'],
+ 'Boulogne-Billancourt':[2.4,0.8,0.4,'Residential and offices, low risk.'],'Issy-les-Moulineaux':[2.2,0.8,0.4,'Offices and residential, low risk.'],'Levallois-Perret':[2.2,0.8,0.4,'Residential and offices, low risk.'],
+ 'Saint-Cloud':[1.8,0.6,0.3,'Residential, very low risk.'],'Clichy':[3.6,1.0,0.6,'Moderate street crime.'],'Gennevilliers':[4.2,1.0,0.6,'Port and industrial zones; higher crime in some estates.'],
+ 'Vincennes':[2.0,0.8,0.4,'Residential, low risk.'],'Ivry-sur-Seine':[3.8,1.0,0.6,'Moderate street crime.'],'Vitry-sur-Seine':[4.2,1.0,0.7,'Higher crime in some estates.'],
+ 'Créteil':[3.6,1.0,0.6,'Prefecture; moderate risk.'],'Champigny-sur-Marne':[4.0,1.0,0.6,'Higher crime in some estates.'],'Villeneuve-Saint-Georges':[4.6,1.0,0.7,'Higher street crime.'],
+ 'Rungis':[2.6,0.8,0.4,'Rungis wholesale market and business park next to Orly.'],'Orly':[3.8,1.0,0.6,'Orly airport: luggage theft and unofficial taxis.'],'Villeneuve-le-Roi':[3.0,0.8,0.5,'Under the Orly approach path.'],
+ 'Le Kremlin-Bicêtre':[3.6,0.8,0.6,'Next to the périphérique; moderate street crime.'],'Gentilly':[3.4,0.8,0.5,'Next to the périphérique.'],
+ 'Roissy-en-France':[3.6,1.0,0.6,'Charles de Gaulle airport: luggage theft, pickpocketing on the RER B, unofficial taxis.'],
+ 'Le Mesnil-Amelot':[3.0,0.8,0.5,'North-east side of Charles de Gaulle.'],'Mauregard':[3.0,0.8,0.5,'North side of Charles de Gaulle.'],
+ 'Sarcelles':[5.0,1.2,0.8,'High street crime.'],'Garges-lès-Gonesse':[5.0,1.2,0.8,'High street crime.'],'Villiers-le-Bel':[5.0,1.4,0.8,'High street crime; riots in 2007.'],
+ 'Gonesse':[4.2,1.0,0.6,'Moderate to high street crime.'],'Goussainville':[4.2,1.0,0.6,'Moderate to high street crime; under the CDG flight path.'],
+ 'Paray-Vieille-Poste':[3.4,0.8,0.5,'Part of Orly airport.'],'Athis-Mons':[3.2,0.8,0.5,'West side of Orly airport.'],'Massy':[3.4,1.0,0.6,'Massy TGV station: petty theft.']
+};
+
 const GEO_PARIS=`1|444,238|411,194 421,204 501,233 488,269 476,289 448,263 417,252 383,235 399,202 399,197 411,194
 2|469,204|503,227 501,233 484,227 421,204 411,194 458,181 514,197 503,227
 3|537,236|552,208 564,235 570,279 544,270 525,253 498,241 514,197 552,208
@@ -1934,9 +1961,9 @@ function ringCtr(r){let A=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++)
 [['LON',GEO_LON],['BRU',GEO_BRU],['NYC',GEO_NYC],['FRA',GEO_FRA]].forEach(([city,G])=>{const D=CD[city]={};G.trim().split('\n').forEach(l=>{const i=l.indexOf('|');const name=l.slice(0,i);const ring=decodeRing(l.slice(i+1));const m=CITY_META[city][name]||CITY_DEFAULT;D[name]={def:!CITY_META[city][name],key:name,city,code:name,name,full:name,c:m[0],u:m[1],n:m[2],note:m[3],ring,ctr:ringCtr(ring)}})});
 const DIST=city=>CD[city]||{};
 const CITY_KEYS=Object.keys(CD);
-const keyOf=(city,k)=>city==='PAR'?+k:k;
+const keyOf=(city,k)=>city==='PAR'?+k:k;const isArr=d=>d.city==='PAR'&&d.key<=20;
 const cityName=k=>CITY_INFO[k]?CITY_INFO[k].name:k;
-const distLabel=d=>d.city==='PAR'?d.code+' '+d.name:d.name;
+const distLabel=d=>isArr(d)?d.code+' '+d.name:d.name;
 function cityScore(k,win=S.win){const v=Object.keys(DIST(k)).map(x=>distScore(k,keyOf(k,x),win));return{max:Math.max(...v),avg:v.reduce((a,b)=>a+b,0)/v.length}}
 const WCELLS=(()=>{const out=[];let i=0;GEO_WORLD.trim().replace(/([^0-9])(\d*)/g,(m,ch,n)=>{const k=n?+n:1;for(let j=0;j<k;j++){if(ch!=='~')out.push([i%180,Math.floor(i/180),ch]);i++}return''});return out})();
 const wx=lon=>(lon+180)*3, wy=lat=>(76-lat)*3;
@@ -2170,8 +2197,8 @@ function openDistrict(city,key){const d=DIST(city)[key];const v=distScore(city,k
  <div class="sec">Advice</div><div class="card"><ul class="ul adv">${adv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
  <div style="margin-top:16px"><button class="btn sec press" data-city="${city}">${ico('pin')}${esc(cityName(city))} city report</button><button class="btn sec press" data-fb="District: ${esc(d.full)}">${ico('msg')}Feedback on this view</button></div>
  <p class="src">Based on official crime statistics, city safety reporting and the Manukai crime and unrest models. District scores are illustrative. Boundaries: ${esc(BOUNDS[city])}.</p>`;
- openSheet(city==='PAR'?'Arrondissement':city==='LON'?'Borough':city==='NYC'?(/^(Bronx|Brooklyn|Queens|Staten Island)$/.test(d.name)?'Borough':'Neighbourhood'):city==='BRU'?'Municipality':CITY_UNIT[city]||(CITY_REMOTE[city]?'Neighbourhood':'District'),html)}
-const BOUNDS={PAR:'Ville de Paris open data',AMS:'Gemeente Amsterdam open data',LON:'OpenStreetMap contributors',BRU:'OpenStreetMap contributors',NYC:'OpenStreetMap contributors',FRA:'OpenStreetMap contributors'};
+ openSheet(city==='PAR'?(isArr(d)?'Arrondissement':'Commune'):city==='LON'?'Borough':city==='NYC'?(/^(Bronx|Brooklyn|Queens|Staten Island)$/.test(d.name)?'Borough':'Neighbourhood'):city==='BRU'?'Municipality':CITY_UNIT[city]||(CITY_REMOTE[city]?'Neighbourhood':'District'),html)}
+const BOUNDS={PAR:'Ville de Paris open data; surrounding communes from geo.api.gouv.fr (IGN)',AMS:'Gemeente Amsterdam open data',LON:'OpenStreetMap contributors',BRU:'OpenStreetMap contributors',NYC:'OpenStreetMap contributors',FRA:'OpenStreetMap contributors'};
 function cityOverall(k,win=S.win){const s=cityScore(k,win);const cc=CITY_INFO[k].cc;const al=ALERTS.filter(a=>(a.city===k&&a.win.includes(win))||(!a.city&&a.cc===cc));const top=al.reduce((m,a)=>Math.max(m,sA(a)),0);return clamp(Math.max(s.avg+(s.max-s.avg)*0.45,top*0.85),0,10)}
 function cityRow(k){const v=cityOverall(k);const n=Object.keys(DIST(k)).length;const na=ALERTS.filter(a=>a.city===k).length;return`<button class="arow" data-city="${k}">${badge(v)}<div class="m"><b>${esc(cityName(k))}</b><span>City report · ${n} areas · ${na} alert${na===1?'':'s'}</span></div>${chevSvg}</button>`}
 function openCity(k){const I=CITY_INFO[k];if(!I)return;const v=cityOverall(k);const sc=cityScore(k);
@@ -2444,7 +2471,14 @@ async function fetchOSM(list){const items=list.split(';').map(x=>x.split('|'));c
   ch.forEach(([id,name])=>{const g=byId[id];if(!g)return;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];if(!polys.length)return;
    const r=polys.map(p=>p[0]).sort((a,b)=>polyArea(b)-polyArea(a))[0];out.push([name,r.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])})}
  return out}
-async function loadRemoteCities(){const ks=Object.keys(CITY_REMOTE);ks.filter(k=>!CITY_REMOTE[k][0].osm).forEach(k=>fetchCity(k).catch(()=>{}));
+async function loadParisX(){const ck='geo3.PARX';let rows=store.get(ck,null);
+ if(!rows){rows=[];for(const dp of Object.keys(PARX_DEPTS)){try{const j=await fetch(`https://geo.api.gouv.fr/communes?codeDepartement=${dp}&fields=nom,code&format=geojson&geometry=contour`).then(r=>r.json());
+   for(const f of j.features||[]){const pr=f.properties;if(PARX_ONLY[dp]&&!PARX_ONLY[dp].includes(pr.code))continue;if(!f.geometry)continue;const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+    const r=polys.map(p=>p[0]).filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(!r)continue;const sr=dpSimp(r,0.00025);if(sr.length<4)continue;rows.push([pr.code,pr.nom,sr.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])}}catch(e){}}
+  if(rows.length)store.set(ck,rows)}
+ rows.forEach(([code,name,ring])=>{const dp=code.slice(0,2);const m=PARX_META[name]||PARX_DEF[dp];PD[+code]={key:+code,city:'PAR',code:'',name,full:name+' · '+PARX_DEPTS[dp],def:!PARX_META[name],c:m[0],u:m[1],n:m[2],note:m[3],ring,ctr:ringCtr(ring)}});
+ if(rows.length){refreshOverlays();renderCountries();renderNow()}}
+async function loadRemoteCities(){loadParisX().catch(()=>{});const ks=Object.keys(CITY_REMOTE);ks.filter(k=>!CITY_REMOTE[k][0].osm).forEach(k=>fetchCity(k).catch(()=>{}));
  for(const k of ks.filter(k=>CITY_REMOTE[k][0].osm)){const cached=!!store.get('geo3.'+k,null);try{await fetchCity(k)}catch(e){}if(!cached)await sleep(1100)}}
 
 let HIDDEN_TRIPS=store.get('hiddenTrips',[]);
