@@ -739,6 +739,7 @@ html.deck .aacts button{border-radius:8px}
 .rp-st{font-style:normal;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}.rp-st.v1{background:rgba(64,214,140,.16);color:#5be3a0}.rp-st.v3{background:rgba(255,162,74,.16);color:#ffb366}
 .rp-json{margin-top:10px}.rp-json summary{cursor:pointer;color:var(--ink2);font-size:13px}.rp-json pre{font-size:11px;line-height:1.35;background:rgba(0,0,0,.3);border-radius:10px;padding:10px;overflow:auto;white-space:pre-wrap;color:var(--ink2)}
 .brf-row .brf-ic.rp,.rp-mine .brf-ic{background:rgba(255,162,74,.16)!important;color:#ffa24a!important}
+.search .sclear{flex:none;border:0;background:none;padding:0;width:28px;height:28px;margin-right:-6px;display:grid;place-items:center;color:var(--ink2);cursor:pointer}.search .sclear[hidden]{display:none}.search .sclear svg{width:18px;height:18px;opacity:.75}
 
 </style>
 </head>
@@ -778,7 +779,7 @@ html.deck .aacts button{border-radius:8px}
     <div class="scroll" style="position:absolute;inset:0"><div class="page">
      <h1 class="big">Explore</h1>
      <p class="lede">Risk beyond the travel advice for any city, district, place or country.</p>
-     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, addresses, hotels" autocomplete="off" enterkeyhint="search"></div>
+     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="cq" placeholder="Cities, districts, addresses, hotels" autocomplete="off" enterkeyhint="search"><button type="button" id="cqClear" class="sclear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#0b1a24" stroke-width="2" stroke-linecap="round"/></svg></button></div>
      <div class="chips" id="exTry"><button class="chip" data-sq="Wallen">Wallen</button><button class="chip" data-sq="Bastille">Bastille</button><button class="chip" data-sq="Molenbeek">Molenbeek</button><button class="chip" data-sq="Beirut">Beirut</button><button class="chip" data-sq="Hong Kong">Hong Kong</button><button class="chip" data-sq="Mexico">Mexico</button></div>
      
      <div class="seg" id="exSeg"><button data-ex="cities" class="on">Cities</button><button data-ex="countries">Countries</button></div>
@@ -2623,7 +2624,10 @@ function renderCountries(){exChips();const q=S.countryQ.trim().toLowerCase();con
  const list=COUNTRIES.slice().sort(risk?(a,b)=>sC(b)-sC(a):(a,b)=>a.name.localeCompare(b.name));
  $('#wmini').innerHTML=worldMini();$('#citiesList').innerHTML='';$('#countriesList').style.display='';$('#countriesList').innerHTML=list.map(c=>wm(cRow(c),c.lon,c.lat,5.2)).join('')}
 $('#exSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){S.exTab=b.dataset.ex;renderCountries()}});
-$('#cq').addEventListener('input',e=>{S.countryQ=e.target.value;renderCountries()});
+const cqSync=()=>{$('#cqClear').hidden=!$('#cq').value};
+$('#cq').addEventListener('input',e=>{S.countryQ=e.target.value;cqSync();renderCountries()});
+$('#cqClear').addEventListener('pointerdown',e=>e.preventDefault());
+$('#cqClear').addEventListener('click',()=>{const q=$('#cq');q.value='';S.countryQ='';cqSync();renderCountries();q.focus()});
 $('#countrySort').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){S.countrySort=b.dataset.cs;renderCountries()}});
 
 /* ---------- trips view ---------- */
@@ -2768,7 +2772,7 @@ function searchHtml(q){const pl=PLACE_SEARCH.filter(p=>p[0].toLowerCase().includ
   +(ds.length?`<div class="sec">Districts</div><div class="list">${ds.slice(0,10).map(d=>{const v=distScore(d.city,d.key);return wm(`<button class="arow" data-dist="${d.city}:${d.key}">${badge(v)}<div class="m"><b>${esc(d.full)}</b><span>${d.city==='PAR'&&!isArr(d)?'Greater Paris':esc(cityName(d.city))}</span></div>${chevSvg}</button>`,d.ctr[0],d.ctr[1],13.4)}).join('')}</div>`:'')
   +(cs.length?`<div class="sec">Countries</div><div class="list">${cs.map(c=>wm(cRow(c),c.lon,c.lat,5.2)).join('')}</div>`:'')+(as.length?`<div class="sec">Alerts</div><div class="list">${as.map(a=>wm(aRow(a),a.lon,a.lat,12.5)).join('')}</div>`:'')
   ||'<p class="lede" style="padding:14px 2px">No results in the demo data.</p>'}
-document.addEventListener('click',e=>{const sq=e.target.closest('[data-sq]');if(sq){$('#cq').value=sq.dataset.sq;S.countryQ=sq.dataset.sq;renderCountries();return}
+document.addEventListener('click',e=>{const sq=e.target.closest('[data-sq]');if(sq){$('#cq').value=sq.dataset.sq;S.countryQ=sq.dataset.sq;cqSync();renderCountries();return}
  const f=e.target.closest('[data-fly]');if(f){const[lo,la,z]=f.dataset.fly.split(',').map(Number);closeAll();go('now');setDetent(1);setTimeout(()=>flyTo(lo,la,z),380)}});
 $('#searchBtn').addEventListener('click',()=>{closeAll();if(S.tab==='countries'){const sc=$('#v-countries .scroll');sc.scrollTo({top:0,behavior:'smooth'});$('#cq').focus();return}go('countries')});
 /* ---------- profile sheet ---------- */
