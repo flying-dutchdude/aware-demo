@@ -2077,6 +2077,43 @@ ALERTS.push(
   if(COUNTRIES.some(c=>c.cc===cc))return;
   COUNTRIES.push({cc,mk:null,name,region,lon,lat,score,trend,s,fh:null,fhs,eiu:null,gpi:null,cpi,rb:null,lgbt,emer,sit,keys});ISO_EXTRA[cc]=iso});
 
+/* v31: Cyprus cities (Nicosia, Larnaca, Paphos).
+   Boundaries: OpenStreetMap municipal boundaries, found at runtime with a bounded Nominatim search. Scores are Manukai assessments (illustrative). */
+const CY_NQ={
+ NIC:{vb:'33.25,35.22,33.45,35.08',list:'Nicosia Municipality/Nicosia|Nicosia (centre);Lefkoşa/North Nicosia|North Nicosia;Strovolos|Strovolos;Lakatamia|Lakatamia;Latsia|Latsia;Aglantzia/Aglandjia|Aglantzia;Engomi/Egkomi|Engomi;Agios Dometios/Ayios Dometios|Agios Dometios;Geri|Geri;Tseri|Tseri'},
+ LCA:{vb:'33.53,35.00,33.72,34.84',list:'Larnaca Municipality/Larnaca|Larnaca;Aradippou|Aradippou;Livadia/Livadeia|Livadia;Dromolaxia|Dromolaxia;Meneou|Meneou;Oroklini/Voroklini|Oroklini;Kiti|Kiti;Pervolia|Pervolia'},
+ PFO:{vb:'32.36,34.86,32.56,34.68',list:'Paphos Municipality/Paphos/Pafos|Paphos;Geroskipou/Yeroskipou|Geroskipou;Chlorakas/Chloraka|Chloraka;Empa/Emba|Empa;Kissonerga|Kissonerga;Peyia/Pegeia|Peyia;Konia|Konia;Mesogi|Mesogi;Tremithousa|Tremithousa;Timi|Timi;Anarita|Anarita'}};
+Object.keys(CY_NQ).forEach(k=>{CITY_REMOTE[k]=[{nq:CY_NQ[k].list,vb:CY_NQ[k].vb,cc:'cy'}];CITY_REMOTE_SRC[k]='OpenStreetMap contributors'});
+Object.assign(CITY_UNIT,{NIC:'Municipality',LCA:'Municipality',PFO:'Municipality'});
+Object.assign(CITY_DEF2,{NIC:[1.8,1.0,0.4,'Residential, low risk.'],LCA:[1.8,0.8,0.4,'Residential, low risk.'],PFO:[1.8,0.6,0.4,'Residential, low risk.']});
+Object.assign(CITY_INFO,{
+ NIC:{name:'Nicosia', cc:'CY', lon:33.3640, lat:35.1700, z:11.6, sum:'Low street crime. The capital is divided by the UN-patrolled Green Line; crossing to the north at the Ledra Street or Ledra Palace checkpoints is routine with a passport or EU ID card. Demonstrations gather around the Presidential Palace and the House of Representatives. Cyprus has seen several foiled plots against Israeli and Jewish targets, and Iranian-linked surveillance of business people.', keys:['Carry your passport or ID card to cross the Green Line','Do not photograph the buffer zone, military posts or UN positions','Rental-car insurance usually does not cover the north; buy cover at the checkpoint']},
+ LCA:{name:'Larnaca', cc:'CY', lon:33.6290, lat:34.9180, z:11.8, sum:'Low crime; the main risks are petty theft along the Finikoudes seafront and car-rental and taxi overcharging at the airport. Larnaca is the main air gateway and the logistics hub for humanitarian shipments to Gaza, which brings protests and heightened security at the port. GNSS interference affects aircraft and shipping in the area.', keys:['Agree the taxi fare or use the meter from the airport','Expect GPS errors on phones and car navigation near the coast','Security checks at the port can be lengthy']},
+ PFO:{name:'Paphos', cc:'CY', lon:32.4220, lat:34.7760, z:11.8, sum:'Very low crime outside the summer nightlife strip around Agiou Antoniou in Kato Paphos, where bar scams, spiking and fights are the main concerns. Wildfires in the hills are a seasonal risk from June to October. GNSS interference can affect approaches to Paphos airport.', keys:['Watch your drink in Kato Paphos bars','Use licensed taxis or the official airport bus','Check fire warnings before hiking in summer']}
+});
+Object.assign(CITY_META,{
+ NIC:{'Nicosia (centre)':[2.6,2.4,0.7,'Old town and Ledra Street: pickpocketing in crowds, demonstrations near government buildings, nightlife around Onasagorou.'],'North Nicosia':[2.8,1.8,0.6,'Under Turkish Cypriot administration: cross at the checkpoints, casino-related crime and money-laundering networks.'],'Strovolos':[2.0,1.4,0.4,'Residential and ministries; the Presidential Palace area sees occasional protests.'],'Engomi':[1.8,1.2,0.4,'Embassies, hotels and offices; heavy security near the Israeli and US missions.'],'Aglantzia':[1.8,1.0,0.4,'University of Cyprus campus; occasional student protests.'],'Lakatamia':[1.8,0.6,0.4,'Residential; low risk.'],'Latsia':[1.8,0.6,0.4,'Residential and retail; low risk.']},
+ LCA:{'Larnaca':[2.6,2.0,0.8,'Finikoudes seafront and the port: petty theft, nightlife and protests at the port gates over aid shipments.'],'Dromolaxia':[2.2,0.6,0.4,'Larnaca airport area: taxi and car-rental overcharging.'],'Meneou':[2.0,0.6,0.4,'Next to the airport: low risk.'],'Aradippou':[2.0,0.6,0.4,'Residential and industrial; low risk.'],'Oroklini':[1.8,0.6,0.4,'Coastal residential; low risk.'],'Livadia':[1.8,0.6,0.4,'Residential; low risk.']},
+ PFO:{'Paphos':[2.6,0.8,1.2,'Kato Paphos and Agiou Antoniou: bar scams, drink spiking and late-night fights in season.'],'Geroskipou':[2.0,0.6,0.6,'Coastal hotels; low risk.'],'Chloraka':[2.0,0.6,0.6,'Coastal resort strip; petty theft from hire cars.'],'Timi':[1.8,0.4,0.4,'Paphos airport area: low risk.'],'Peyia':[1.8,0.4,0.6,'Coral Bay resorts; petty theft and seasonal wildfire risk.'],'Empa':[1.8,0.4,0.4,'Residential; low risk.']}
+});
+ALERTS.push(
+ {id:'cy-israel', cc:'CY', city:'NIC', title:'Elevated threat to Israeli and Jewish venues in Cyprus', cat:'terror', place:'Nicosia and Larnaca', lon:33.3560, lat:35.1630, win:['now','tonight','d1','d2','d3','d5','d10'], score:4.4, trend:'flat', conf:68, status:'Ongoing', when:'Persistent', upd:'2 days ago', tags:[],
+  summary:'Cypriot police have foiled several Iranian-linked plots against Israeli business people and Jewish sites since 2021. Security is visibly reinforced at Israeli-linked hotels, offices and the Israeli embassy in Engomi. The risk to the general public remains low.',
+  drivers:['Iran–Israel confrontation','Cyprus as a regional hub for Israeli business','Past surveillance of targets by proxy networks'],
+  advice:['Keep a low profile around Israeli-linked venues and events','Vary routes and times if your role is Israel-related','Report anyone watching or photographing your hotel or office'],
+  sources:'Cyprus Police · Manukai terrorism model'},
+ {id:'lca-gnss', cc:'CY', title:'GNSS interference over the eastern Mediterranean', cat:'aviation', place:'Larnaca and Paphos approaches', lon:33.6250, lat:34.8750, win:['now','tonight','d1','d2','d3','d5','d10'], score:3.6, trend:'up', conf:80, status:'Ongoing', when:'Day and night', upd:'today', tags:[],
+  summary:'Crews and ships regularly report GPS jamming and spoofing between Cyprus, Lebanon and Israel. Approaches to Larnaca and Paphos have occasionally switched to ground-based procedures. On the ground, phone and car navigation can show wrong positions near the coast.',
+  drivers:['Military electronic warfare in the region','Spoofing to disrupt drone navigation'],
+  advice:['Allow for minor delays at Larnaca and Paphos','Do not rely on GPS alone for navigation at sea'],
+  sources:'EASA conflict-zone information · Manukai aviation model'},
+ {id:'lca-port', cc:'CY', city:'LCA', title:'Protests at Larnaca port over Gaza aid shipments', cat:'unrest', place:'Larnaca port', lon:33.6420, lat:34.9200, win:['d2','d3'], score:3.4, trend:'flat', conf:62, status:'Forecast', when:'Weekend, daytime', upd:'yesterday', tags:[],
+  summary:'Small demonstrations are planned at the port gates around the departure of the next aid convoy. Expect a police cordon and slow traffic along the seafront road; violence is unlikely.',
+  drivers:['Gaza humanitarian corridor through Larnaca','Activist mobilisation on social media'],
+  advice:['Avoid the port gates and allow extra time on the seafront road'],
+  sources:'Local media · Manukai unrest model'}
+);
+
 /* v29: demo dates follow the real calendar. The demo data was written for Thu 26 Nov 2026;
    every date in alerts, trips and time windows shifts by the number of days since then. */
 const DEMO_BASE=new Date(2026,10,26);
@@ -2981,17 +3018,27 @@ document.addEventListener('click',e=>{if(e.target.closest('#addTrip')){openAddTr
  const d=e.target.closest('[data-tdel]');if(d){USER_TRIPS=USER_TRIPS.filter(u=>u.id!==d.dataset.tdel);store.set('trips',USER_TRIPS);if(S.tripOpen===d.dataset.tdel)S.tripOpen=null;renderTrips();renderNow()}});
 
 
+async function fetchNQ(src){const out=[];let i=0;
+ for(const it of src.nq.split(';')){const[qs,name]=it.split('|');let got=null;
+  for(const q of qs.split('/')){if(i++)await sleep(1100);
+   try{const j=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&polygon_threshold=0.0004&limit=6&countrycodes=${src.cc}&viewbox=${src.vb}&bounded=1&accept-language=en&q=${encodeURIComponent(q)}`).then(r=>r.json());
+    for(const x of j){const g=x.geojson;if(!g||(g.type!=='Polygon'&&g.type!=='MultiPolygon'))continue;if(x.category&&x.category!=='boundary'&&x.category!=='place')continue;
+     const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;const r=polys.map(p=>p[0]).sort((a,b)=>polyArea(b)-polyArea(a))[0];
+     const xs=r.map(p=>p[0]),ys=r.map(p=>p[1]);if(Math.max(...xs)-Math.min(...xs)>0.3||Math.max(...ys)-Math.min(...ys)>0.25)continue;got=r;break}}catch(e){}
+   if(got)break}
+  if(got)out.push([name,got.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])}
+ out.expected=src.nq.split(';').length;return out}
 /* ---------- v4: remote US cities + deletable demo trips ---------- */
 Object.assign(BOUNDS,CITY_REMOTE_SRC);
 function polyArea(r){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)}
 const tcase=s=>s.toLowerCase().replace(/--/g,' – ').replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bMlk\b/g,'MLK').replace(/\bLbj\b/g,'LBJ').replace(/\bUt\b/g,'UT').replace(/\bOf\b/g,'of');
 async function fetchCity(k){const ck='geo3.'+k;let rows=store.get(ck,null);
- if(!rows){rows=[];for(const s of CITY_REMOTE[k]){if(s.osm){rows.push(...await fetchOSM(s.osm));continue}if(s.pdok){rows.push(...await fetchPDOK(s));continue}
+ if(!rows){rows=[];for(const s of CITY_REMOTE[k]){if(s.osm){rows.push(...await fetchOSM(s.osm));continue}if(s.nq){const r=await fetchNQ(s);rows.push(...r);if(r.length<r.expected)rows.partial=true;continue}if(s.pdok){rows.push(...await fetchPDOK(s));continue}
    const url=`${s.u}/query?where=${encodeURIComponent(s.w||'1=1')}${s.g?`&geometry=${s.g}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects`:''}&outFields=${s.f}&returnGeometry=true&outSR=4326&geometryPrecision=5&maxAllowableOffset=${s.o}&f=json`;
    const j=await fetch(url).then(r=>r.json());const by={};
    for(const f of j.features||[]){let n=(f.attributes[s.f]||'').trim();if(!n||!f.geometry)continue;if(s.tc)n=tcase(n);if(s.nf)n=n.replace(/\s+(Ext|Extension)\s*\d+.*$/i,'').replace(/\s+SP\d*$/,'').trim();const r=f.geometry.rings.filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(r&&(!by[n]||polyArea(r)>polyArea(by[n])))by[n]=r}
    Object.entries(by).forEach(([n,r])=>rows.push([n,r.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])]))}
-  if(rows.length)store.set(ck,rows)}
+  if(rows.length&&!rows.partial)store.set(ck,rows)}
  if(!rows.length)return;const D={};
  rows.forEach(([name,ring])=>{const m=CITY_META[k][name]||CITY_DEF2[k];D[name]={def:!CITY_META[k][name],key:name,city:k,code:name,name,full:name,c:m[0],u:m[1],n:m[2],note:m[3],ring,ctr:ringCtr(ring)}});
  CD[k]=D;if(!CITY_KEYS.includes(k))CITY_KEYS.push(k);const I=CITY_INFO[k];if(!CITIES.some(c=>c.k===k))CITIES.push({k,name:I.name,lon:I.lon,lat:I.lat});
@@ -3017,11 +3064,11 @@ async function loadParisX(){const ck='geo3.PARX';let rows=store.get(ck,null);
  if(!rows){rows=[];for(const dp of Object.keys(PARX_DEPTS)){try{const j=await fetch(`https://geo.api.gouv.fr/communes?codeDepartement=${dp}&fields=nom,code&format=geojson&geometry=contour`).then(r=>r.json());
    for(const f of j.features||[]){const pr=f.properties;if(PARX_ONLY[dp]&&!PARX_ONLY[dp].includes(pr.code))continue;if(!f.geometry)continue;const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
     const r=polys.map(p=>p[0]).filter(r=>r.length>3).sort((a,b)=>polyArea(b)-polyArea(a))[0];if(!r)continue;const sr=dpSimp(r,0.00025);if(sr.length<4)continue;rows.push([pr.code,pr.nom,sr.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)])])}}catch(e){}}
-  if(rows.length)store.set(ck,rows)}
+  if(rows.length&&!rows.partial)store.set(ck,rows)}
  rows.forEach(([code,name,ring])=>{const dp=code.slice(0,2);const m=PARX_META[name]||PARX_DEF[dp];PD[+code]={key:+code,city:'PAR',code:'',name,full:name+' · '+PARX_DEPTS[dp],def:!PARX_META[name],c:m[0],u:m[1],n:m[2],note:m[3],ring,ctr:ringCtr(ring)}});
  if(rows.length){refreshOverlays();renderCountries();renderNow()}}
-async function loadRemoteCities(){loadParisX().catch(()=>{});const ks=Object.keys(CITY_REMOTE);ks.filter(k=>!CITY_REMOTE[k][0].osm).forEach(k=>fetchCity(k).catch(()=>{}));
- for(const k of ks.filter(k=>CITY_REMOTE[k][0].osm)){const cached=!!store.get('geo3.'+k,null);try{await fetchCity(k)}catch(e){}if(!cached)await sleep(1100)}}
+async function loadRemoteCities(){loadParisX().catch(()=>{});const ks=Object.keys(CITY_REMOTE);const nom=k=>CITY_REMOTE[k][0].osm||CITY_REMOTE[k][0].nq;ks.filter(k=>!nom(k)).forEach(k=>fetchCity(k).catch(()=>{}));
+ for(const k of ks.filter(nom)){const cached=!!store.get('geo3.'+k,null);try{await fetchCity(k)}catch(e){}if(!cached)await sleep(1100)}}
 
 let HIDDEN_TRIPS=store.get('hiddenTrips',[]);
 document.addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if(d&&TRIPS.some(t=>t.id===d.dataset.tdel)){HIDDEN_TRIPS.push(d.dataset.tdel);store.set('hiddenTrips',HIDDEN_TRIPS);if(S.tripOpen===d.dataset.tdel)S.tripOpen=null;renderTrips();renderNow();return}
