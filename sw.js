@@ -1,5 +1,5 @@
 /* Aware demo service worker: offline app shell, libraries, fonts and map data */
-const SHELL='aware-shell-v1',RUN='aware-run-v1',TILES='aware-tiles-v1';
+const SHELL='aware-shell-v2',RUN='aware-run-v1',TILES='aware-tiles-v1';
 const PRE=['./','index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png',
  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
  'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js','https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json',
